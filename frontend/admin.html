@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Bakım & Servis | Yönetim Paneli</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">OTO BAKIM</a>
+        <div class="links">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="randevu.html">Randevu Al</a>
+            <a href="aksesuar.html">Aksesuar</a>
+            <a href="admin.html" class="active">Yönetim</a>
+        </div>
+        <div id="nav-user"></div>
+    </nav>
+
+    <div class="container">
+        <h2>Servis & Randevu Yönetimi</h2>
+        <p style="color:#aaa; margin-bottom:1rem;">Randevu durumunu <strong>Tamamlandi</strong> yaptığınızda paket kullanımlı işlemlerin hakkı otomatik 1 düşer.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Müşteri</th>
+                    <th>Araç / Plaka</th>
+                    <th>İşlem</th>
+                    <th>Tarih</th>
+                    <th>Tutar</th>
+                    <th>Durum</th>
+                    <th>İşlem Yap</th>
+                </tr>
+            </thead>
+            <tbody id="admin-randevu-tablosu">
+                <tr><td colspan="8">Yükleniyor...</td></tr>
+            </tbody>
+        </table>
+
+        <h2 style="margin-top:3rem;">Güncel Ürün Stok Durumu</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ürün ID</th>
+                    <th>Ürün Adı</th>
+                    <th>Kategori</th>
+                    <th>Fiyat</th>
+                    <th>Kalan Stok</th>
+                </tr>
+            </thead>
+            <tbody id="admin-stok-tablosu"></tbody>
+        </table>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        async function verileriYukle() {
+            const rRes = await fetch(`${API_URL}/randevular`);
+            const randevular = await rRes.json();
+
+            document.getElementById("admin-randevu-tablosu").innerHTML = randevular.map(r => `
+                <tr>
+                    <td>#${r.RandevuID}</td>
+                    <td>${r.MusteriAdi}<br><small style="color:#888;">${r.Telefon}</small></td>
+                    <td><strong>${r.Plaka}</strong><br><small style="color:#aaa;">${r.MarkaModel} (${r.KasaTipi})</small></td>
+                    <td>${r.IslemAdi}</td>
+                    <td>${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
+                    <td>${r.ToplamTutar} ₺</td>
+                    <td><span class="badge">${r.Durum}</span></td>
+                    <td>
+                        <select style="padding:0.4rem; width:auto;" onchange="durumGuncelle(${r.RandevuID}, this.value)">
+                            <option value="Bekliyor" ${r.Durum === "Bekliyor" ? "selected" : ""}>Bekliyor</option>
+                            <option value="Islemde" ${r.Durum === "Islemde" ? "selected" : ""}>Islemde</option>
+                            <option value="Tamamlandi" ${r.Durum === "Tamamlandi" ? "selected" : ""}>Tamamlandi</option>
+                            <option value="Iptal" ${r.Durum === "Iptal" ? "selected" : ""}>Iptal</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join("");
+
+            const uRes = await fetch(`${API_URL}/urunler`);
+            const urunler = await uRes.json();
+            document.getElementById("admin-stok-tablosu").innerHTML = urunler.map(u => `
+                <tr>
+                    <td>#${u.UrunID}</td>
+                    <td>${u.UrunAdi}</td>
+                    <td>${u.Kategori}</td>
+                    <td>${u.Fiyat} ₺</td>
+                    <td><strong>${u.StokAdedi}</strong></td>
+                </tr>
+            `).join("");
+        }
+
+        async function durumGuncelle(randevuId, yeniDurum) {
+            const res = await fetch(`${API_URL}/randevular/${randevuId}/durum`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ Durum: yeniDurum })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                alert(data.mesaj);
+                verileriYukle();
+            } else {
+                alert("Durum güncellenemedi.");
+            }
+        }
+
+        const aktifUser = getAktifKullanici();
+        if (!aktifUser || aktifUser.Rol !== "Admin") {
+            alert("Bu sayfaya sadece yetkili personel (Admin) erişebilir.");
+            window.location.href = "index.html";
+        } else {
+            verileriYukle();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Bakım & Servis | Randevu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">OTO BAKIM</a>
+        <div class="links">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="randevu.html" class="active">Randevu Al</a>
+            <a href="aksesuar.html">Aksesuar</a>
+            <a href="admin.html">Yönetim</a>
+        </div>
+        <div id="nav-user"></div>
+    </nav>
+
+    <div class="container">
+        <div id="uyari-alani" class="card" style="display:none; text-align:center;">
+            <h3>Randevu almak için giriş yapmalısınız.</h3>
+            <p style="margin-bottom:1rem; color:#aaa;">Ana sayfadan giriş yapıp aracınızı ekledikten sonra randevu oluşturabilirsiniz.</p>
+            <button onclick="window.location.href='index.html'">Ana Sayfaya Git</button>
+        </div>
+
+        <div id="randevu-icerik" style="display:none;">
+            <div class="card" style="max-width:600px; margin:0 auto 2rem auto;">
+                <h2>Yeni Servis Randevusu</h2>
+                <div class="form-group">
+                    <label>Aracınız</label>
+                    <select id="arac-sec"></select>
+                </div>
+                <div class="form-group">
+                    <label>İşlem Türü</label>
+                    <select id="islem-turu" onchange="turDegisti()">
+                        <option value="hizmet">Tekil Hizmet Seç</option>
+                        <option value="paket">Aktif Paket Hakkımı Kullan</option>
+                    </select>
+                </div>
+                <div class="form-group" id="hizmet-kutusu">
+                    <label>Hizmet Seçin</label>
+                    <select id="hizmet-sec"></select>
+                </div>
+                <div class="form-group" id="paket-kutusu" style="display:none;">
+                    <label>Aktif Paketiniz</label>
+                    <select id="paket-sec"></select>
+                </div>
+                <div class="form-group">
+                    <label>Randevu Tarihi ve Saati</label>
+                    <input type="datetime-local" id="randevu-tarih">
+                </div>
+                <button onclick="randevuOlustur()">Randevuyu Onayla</button>
+            </div>
+
+            <h2>Randevularım</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Plaka</th>
+                        <th>Araç</th>
+                        <th>İşlem</th>
+                        <th>Tarih</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="randevu-tablosu"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let hizmetListesi = [];
+
+        async function baslat() {
+            const user = getAktifKullanici();
+            if (!user) {
+                document.getElementById("uyari-alani").style.display = "block";
+                return;
+            }
+            document.getElementById("randevu-icerik").style.display = "block";
+
+            // Araçları doldur
+            const aRes = await fetch(`${API_URL}/araclar/${user.KullaniciID}`);
+            const araclar = await aRes.json();
+            document.getElementById("arac-sec").innerHTML = araclar.length
+                ? araclar.map(a => `<option value="${a.AracID}">${a.Plaka} - ${a.MarkaModel}</option>`).join("")
+                : `<option value="">Önce Ana Sayfadan Araç Ekleyin</option>`;
+
+            // Hizmetleri doldur
+            const hRes = await fetch(`${API_URL}/hizmetler`);
+            hizmetListesi = await hRes.json();
+            document.getElementById("hizmet-sec").innerHTML = hizmetListesi
+                .map(h => `<option value="${h.HizmetID}">${h.HizmetAdi} (${h.TabanFiyat} ₺)</option>`).join("");
+
+            // Aktif paketleri doldur
+            const pRes = await fetch(`${API_URL}/musteri-paketleri/${user.KullaniciID}`);
+            const paketler = await pRes.json();
+            document.getElementById("paket-sec").innerHTML = paketler.length
+                ? paketler.map(p => `<option value="${p.MusteriPaketID}">${p.PaketAdi} (Kalan Hak: ${p.KalanHak})</option>`).join("")
+                : `<option value="">Aktif paketiniz bulunmuyor</option>`;
+
+            randevulariYukle(user.Telefon);
+        }
+
+        function turDegisti() {
+            const tur = document.getElementById("islem-turu").value;
+            document.getElementById("hizmet-kutusu").style.display = tur === "hizmet" ? "block" : "none";
+            document.getElementById("paket-kutusu").style.display = tur === "paket" ? "block" : "none";
+        }
+
+        async function randevuOlustur() {
+            const AracID = parseInt(document.getElementById("arac-sec").value);
+            const tarihHam = document.getElementById("randevu-tarih").value;
+            if (!AracID || !tarihHam) {
+                alert("Lütfen araç ve tarih seçin.");
+                return;
+            }
+
+            const tur = document.getElementById("islem-turu").value;
+            let HizmetID = null;
+            let MusteriPaketID = null;
+            let ToplamTutar = 0;
+
+            if (tur === "hizmet") {
+                HizmetID = parseInt(document.getElementById("hizmet-sec").value);
+                const secilen = hizmetListesi.find(h => h.HizmetID === HizmetID);
+                ToplamTutar = secilen ? secilen.TabanFiyat : 0;
+            } else {
+                MusteriPaketID = parseInt(document.getElementById("paket-sec").value);
+                if (!MusteriPaketID) {
+                    alert("Kullanılabilir aktif paketiniz yok.");
+                    return;
+                }
+            }
+
+            const RandevuTarihi = tarihHam.replace("T", " ") + ":00";
+            const res = await fetch(`${API_URL}/randevular`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ AracID, HizmetID, MusteriPaketID, RandevuTarihi, ToplamTutar })
+            });
+
+            if (res.ok) {
+                alert("Randevunuz oluşturuldu!");
+                location.reload();
+            } else {
+                alert("Randevu oluşturulurken hata oluştu.");
+            }
+        }
+
+        async function randevulariYukle(telefon) {
+            const res = await fetch(`${API_URL}/randevular`);
+            const tumu = await res.json();
+            const benimkiler = tumu.filter(r => r.Telefon === telefon);
+            document.getElementById("randevu-tablosu").innerHTML = benimkiler.map(r => `
+                <tr>
+                    <td><strong>${r.Plaka}</strong></td>
+                    <td>${r.MarkaModel}</td>
+                    <td>${r.IslemAdi}</td>
+                    <td>${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
+                    <td>${r.ToplamTutar} ₺</td>
+                    <td><span class="badge">${r.Durum}</span></td>
+                </tr>
+            `).join("");
+        }
+
+        baslat();
+    </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Bakım & Servis | Aksesuar Mağazası</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">OTO BAKIM</a>
+        <div class="links">
+            <a href="index.html">Ana Sayfa</a>
+            <a href="randevu.html">Randevu Al</a>
+            <a href="aksesuar.html" class="active">Aksesuar</a>
+            <a href="admin.html">Yönetim</a>
+        </div>
+        <div id="nav-user"></div>
+    </nav>
+
+    <div class="container">
+        <div class="grid" style="grid-template-columns: 2fr 1fr; align-items: start;">
+            <!-- ÜRÜN KATALOĞU -->
+            <div>
+                <h2>Oto Aksesuar & Bakım Ürünleri</h2>
+                <div id="urun-listesi" class="grid">Yükleniyor...</div>
+            </div>
+
+            <!-- SEPET KUTUSU -->
+            <div class="card">
+                <h2>Sepetim</h2>
+                <div id="sepet-icerik" style="color:#888; margin-bottom:1rem;">Sepetiniz boş.</div>
+                <div id="sepet-toplam" class="price" style="display:none;">Toplam: 0 ₺</div>
+                <button id="siparis-btn" style="width:100%; display:none;" onclick="siparisiTamamla()">Siparişi Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        let urunler = [];
+        let sepet = [];
+
+        async function urunleriYukle() {
+            const res = await fetch(`${API_URL}/urunler`);
+            urunler = await res.json();
+
+            document.getElementById("urun-listesi").innerHTML = urunler.map(u => `
+                <div class="card">
+                    <span class="badge">${u.Kategori}</span>
+                    <h3 style="margin-top:0.6rem;">${u.UrunAdi}</h3>
+                    <div class="price">${u.Fiyat} ₺</div>
+                    <p style="color:#aaa; font-size:0.9rem; margin-bottom:1rem;">Stok: <strong>${u.StokAdedi}</strong> adet</p>
+                    <button ${u.StokAdedi <= 0 ? 'disabled style="background:#444; cursor:not-allowed;"' : ''} onclick="sepeteEkle(${u.UrunID})">
+                        ${u.StokAdedi > 0 ? "Sepete Ekle" : "Tükendi"}
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function sepeteEkle(urunId) {
+            const urun = urunler.find(u => u.UrunID === urunId);
+            if (!urun) return;
+
+            const mevcut = sepet.find(s => s.UrunID === urunId);
+            if (mevcut) {
+                if (mevcut.Adet >= urun.StokAdedi) {
+                    alert("Stok adedinden fazla ekleyemezsiniz.");
+                    return;
+                }
+                mevcut.Adet += 1;
+            } else {
+                sepet.push({ UrunID: urun.UrunID, UrunAdi: urun.UrunAdi, Adet: 1, BirimFiyat: urun.Fiyat });
+            }
+            sepetiCiz();
+        }
+
+        function sepetiCiz() {
+            const alan = document.getElementById("sepet-icerik");
+            const toplamAlan = document.getElementById("sepet-toplam");
+            const btn = document.getElementById("siparis-btn");
+
+            if (sepet.length === 0) {
+                alan.innerHTML = "Sepetiniz boş.";
+                toplamAlan.style.display = "none";
+                btn.style.display = "none";
+                return;
+            }
+
+            let toplam = 0;
+            alan.innerHTML = sepet.map((item, index) => {
+                toplam += item.Adet * item.BirimFiyat;
+                return `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid #2b2b2b; color:#fff;">
+                        <div>
+                            <strong>${item.UrunAdi}</strong><br>
+                            <small style="color:#aaa;">${item.Adet} x ${item.BirimFiyat} ₺</small>
+                        </div>
+                        <button class="secondary" style="padding:0.2rem 0.6rem;" onclick="sepettenCikar(${index})">X</button>
+                    </div>
+                `;
+            }).join("");
+
+            toplamAlan.innerText = `Toplam: ${toplam} ₺`;
+            toplamAlan.style.display = "block";
+            btn.style.display = "block";
+        }
+
+        function sepettenCikar(index) {
+            sepet.splice(index, 1);
+            sepetiCiz();
+        }
+
+        async function siparisiTamamla() {
+            const user = getAktifKullanici();
+            if (!user) {
+                alert("Sipariş vermek için önce Ana Sayfadan giriş yapmalısınız.");
+                window.location.href = "index.html";
+                return;
+            }
+
+            const Kalemler = sepet.map(s => ({
+                UrunID: s.UrunID,
+                Adet: s.Adet,
+                BirimFiyat: s.BirimFiyat
+            }));
+
+            const res = await fetch(`${API_URL}/siparisler`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ KullaniciID: user.KullaniciID, Kalemler })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                alert("Siparişiniz alındı! Stoklar otomatik güncellendi.");
+                sepet = [];
+                sepetiCiz();
+                urunleriYukle();
+            } else {
+                alert(data.detail || "Sipariş sırasında hata oluştu.");
+            }
+        }
+
+        urunleriYukle();
+    </script>
+</body>
+</html>

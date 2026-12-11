@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oto Bakım & Servis | Ana Sayfa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">OTO BAKIM</a>
+        <div class="links">
+            <a href="index.html" class="active">Ana Sayfa</a>
+            <a href="randevu.html">Randevu Al</a>
+            <a href="aksesuar.html">Aksesuar</a>
+            <a href="admin.html">Yönetim</a>
+        </div>
+        <div id="nav-user"></div>
+    </nav>
+
+    <div class="container">
+        <!-- GİRİŞ / KAYIT ALANI (Misafir ise görünür) -->
+        <div id="auth-bolumu" class="grid">
+            <div class="card">
+                <h2>Giriş Yap</h2>
+                <div class="form-group">
+                    <label>Telefon Numarası</label>
+                    <input type="text" id="giris-tel" placeholder="05XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="giris-sifre" placeholder="••••••">
+                </div>
+                <button onclick="girisYap()">Giriş Yap</button>
+            </div>
+
+            <div class="card">
+                <h2>Kayıt Ol</h2>
+                <div class="form-group">
+                    <label>Ad Soyad</label>
+                    <input type="text" id="kayit-ad" placeholder="Adınız Soyadınız">
+                </div>
+                <div class="form-group">
+                    <label>Telefon</label>
+                    <input type="text" id="kayit-tel" placeholder="05XX XXX XX XX">
+                </div>
+                <div class="form-group">
+                    <label>E-posta (İsteğe Bağlı)</label>
+                    <input type="email" id="kayit-email" placeholder="ornek@mail.com">
+                </div>
+                <div class="form-group">
+                    <label>Şifre</label>
+                    <input type="password" id="kayit-sifre" placeholder="••••••">
+                </div>
+                <button class="secondary" onclick="kayitOl()">Kayıt Ol</button>
+            </div>
+        </div>
+
+        <!-- KULLANICI ARAÇ YÖNETİMİ (Giriş yapıldıysa görünür) -->
+        <div id="arac-bolumu" style="display: none;" class="grid">
+            <div class="card">
+                <h2>Yeni Araç Ekle</h2>
+                <div class="form-group">
+                    <label>Plaka</label>
+                    <input type="text" id="arac-plaka" placeholder="23 ABC 123">
+                </div>
+                <div class="form-group">
+                    <label>Marka / Model</label>
+                    <input type="text" id="arac-model" placeholder="Örn: Citroën C-Elysée">
+                </div>
+                <div class="form-group">
+                    <label>Kasa Tipi</label>
+                    <select id="arac-kasa">
+                        <option value="Sedan">Sedan</option>
+                        <option value="Hatchback">Hatchback</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Ticari">Ticari</option>
+                    </select>
+                </div>
+                <button onclick="aracEkle()">Aracı Kaydet</button>
+            </div>
+
+            <div class="card">
+                <h2>Kayıtlı Araçlarım</h2>
+                <div id="arac-listesi">Yükleniyor...</div>
+            </div>
+        </div>
+
+        <!-- HİZMETLER VİTRİNİ -->
+        <h2>Bakım Hizmetlerimiz</h2>
+        <div id="hizmet-listesi" class="grid">Yükleniyor...</div>
+
+        <!-- PAKETLER VİTRİNİ -->
+        <h2>Avantajlı Bakım Paketleri</h2>
+        <div id="paket-listesi" class="grid">Yükleniyor...</div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        async function sayfaYukle() {
+            const user = getAktifKullanici();
+            if (user) {
+                document.getElementById("auth-bolumu").style.display = "none";
+                document.getElementById("arac-bolumu").style.display = "grid";
+                araclariGetir(user.KullaniciID);
+            }
+
+            // Hizmetleri çek
+            const hRes = await fetch(`${API_URL}/hizmetler`);
+            const hizmetler = await hRes.json();
+            document.getElementById("hizmet-listesi").innerHTML = hizmetler.map(h => `
+                <div class="card">
+                    <h3>${h.HizmetAdi}</h3>
+                    <p style="color:#aaa; font-size:0.9rem;">${h.Aciklama || ""}</p>
+                    <div class="price">${h.TabanFiyat} ₺</div>
+                    <small style="color:#888;">Tahmini Süre: ${h.SureDakika} dk</small>
+                </div>
+            `).join("");
+
+            // Paketleri çek
+            const pRes = await fetch(`${API_URL}/paketler`);
+            const paketler = await pRes.json();
+            document.getElementById("paket-listesi").innerHTML = paketler.map(p => `
+                <div class="card">
+                    <h3>${p.PaketAdi}</h3>
+                    <div class="price">${p.Fiyat} ₺</div>
+                    <p style="color:#ccc;">${p.KullanimHakki} Kullanım Hakkı • ${p.GecerlilikGun} Gün Geçerli</p>
+                </div>
+            `).join("");
+        }
+
+        async function girisYap() {
+            const Telefon = document.getElementById("giris-tel").value;
+            const Sifre = document.getElementById("giris-sifre").value;
+            const res = await fetch(`${API_URL}/giris`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ Telefon, Sifre })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setAktifKullanici(data);
+                location.reload();
+            } else {
+                alert(data.detail || "Giriş başarısız.");
+            }
+        }
+
+        async function kayitOl() {
+            const AdSoyad = document.getElementById("kayit-ad").value;
+            const Telefon = document.getElementById("kayit-tel").value;
+            const Email = document.getElementById("kayit-email").value || null;
+            const Sifre = document.getElementById("kayit-sifre").value;
+            const res = await fetch(`${API_URL}/kayit`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ AdSoyad, Telefon, Email, Sifre })
+            });
+            const data = await res.json();
+            alert(res.ok ? "Kayıt başarılı! Şimdi giriş yapabilirsiniz." : data.detail);
+        }
+
+        async function araclariGetir(kullaniciId) {
+            const res = await fetch(`${API_URL}/araclar/${kullaniciId}`);
+            const araclar = await res.json();
+            const alan = document.getElementById("arac-listesi");
+            if (araclar.length === 0) {
+                alan.innerHTML = "<p style='color:#888;'>Henüz kayıtlı aracınız yok.</p>";
+                return;
+            }
+            alan.innerHTML = araclar.map(a => `
+                <div style="padding:0.7rem; border-bottom:1px solid #2b2b2b;">
+                    <strong>${a.Plaka}</strong> - ${a.MarkaModel} <span class="badge">${a.KasaTipi}</span>
+                </div>
+            `).join("");
+        }
+
+        async function aracEkle() {
+            const user = getAktifKullanici();
+            const Plaka = document.getElementById("arac-plaka").value;
+            const MarkaModel = document.getElementById("arac-model").value;
+            const KasaTipi = document.getElementById("arac-kasa").value;
+            const res = await fetch(`${API_URL}/araclar`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ KullaniciID: user.KullaniciID, Plaka, MarkaModel, KasaTipi })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                araclariGetir(user.KullaniciID);
+                document.getElementById("arac-plaka").value = "";
+                document.getElementById("arac-model").value = "";
+            } else {
+                alert(data.detail);
+            }
+        }
+
+        sayfaYukle();
+    </script>
+</body>
+</html>
