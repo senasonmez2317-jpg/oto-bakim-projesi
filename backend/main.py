@@ -215,3 +215,6 @@ def siparis_ver(veri: SiparisOlusturModel):
         raise HTTPException(status_code=400, detail="Stok yetersiz veya sipariş hatası oluştu.")
     finally:
         conn.close()
+        
+from fastapi.staticfiles import StaticFiles
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")
