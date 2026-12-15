@@ -43,6 +43,31 @@ INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi) VALUES
 ('Mikrofiber Kurulama Havlusu (90x60)', 'İç Aksesuar', 240.00, 60),
 ('3D Havuzlu Oto Paspas Seti', 'İç Aksesuar', 1150.00, 15);
 
+-- Ek tekil aksesuar ve bakım ürünleri
+INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
+SELECT v.UrunAdi, v.Kategori, v.Fiyat, v.StokAdedi
+FROM (VALUES
+    (N'Oto Şampuanı 1L', N'Bakım Kimyasalı', 320.00, 30),
+    (N'Mikrofiber Yıkama Eldiveni', N'Yıkama Aksesuarı', 210.00, 40),
+    (N'Jant Temizleyici 500ml', N'Bakım Kimyasalı', 280.00, 35),
+    (N'Lastik Parlatıcı 500ml', N'Bakım Kimyasalı', 290.00, 30),
+    (N'İç Mekan Temizleyici 500ml', N'Bakım Kimyasalı', 270.00, 35),
+    (N'Cam Temizleyici 500ml', N'Bakım Kimyasalı', 190.00, 35),
+    (N'Detay Fırça Seti (3''lü)', N'Yıkama Aksesuarı', 240.00, 30),
+    (N'Mikrofiber Bez Seti (3''lü)', N'İç Aksesuar', 190.00, 40),
+    (N'Torpido Koruyucu 300ml', N'Bakım Kimyasalı', 230.00, 30),
+    (N'Deri Temizleyici 500ml', N'Bakım Kimyasalı', 350.00, 20),
+    (N'Deri Bakım Kremi 300ml', N'Bakım Kimyasalı', 390.00, 20),
+    (N'Kumaş Döşeme Temizleyici 500ml', N'Bakım Kimyasalı', 320.00, 20),
+    (N'Araç Kokusu', N'İç Aksesuar', 150.00, 50),
+    (N'Hızlı Detaylandırıcı 500ml', N'Bakım Kimyasalı', 380.00, 25),
+    (N'Pasta Cila 250gr', N'Bakım Kimyasalı', 450.00, 20),
+    (N'Boya Koruma Wax 250gr', N'Bakım Kimyasalı', 520.00, 20)
+) AS v(UrunAdi, Kategori, Fiyat, StokAdedi)
+WHERE NOT EXISTS (
+    SELECT 1 FROM Urunler u WHERE u.UrunAdi = v.UrunAdi
+);
+
 -- 8. Randevular (1 tekil hizmet, 1 paket kullanımlı randevu)
 INSERT INTO Randevular (AracID, HizmetID, MusteriPaketID, RandevuTarihi, Durum, ToplamTutar) VALUES
 (3, 3, NULL, DATEADD(DAY, 1, GETDATE()), 'Bekliyor', 2500.00),
