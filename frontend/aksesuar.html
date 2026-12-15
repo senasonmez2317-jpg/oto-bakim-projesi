@@ -23,6 +23,19 @@
             <!-- ÜRÜN KATALOĞU -->
             <div>
                 <h2>Oto Aksesuar & Bakım Ürünleri</h2>
+                <div id="arama-kapsayici" style="position: relative; margin-bottom: 1.5rem;">
+                    <input
+                        type="text"
+                        id="urun-arama"
+                        placeholder="Aksesuar veya kategori ara (örn: mo)..."
+                        oninput="aramaOnerileriGoster()"
+                        style="width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; box-sizing: border-box; outline: none;"
+                    >
+                    <div
+                        id="arama-onerileri"
+                        style="display:none; position: absolute; top: 100%; left: 0; right: 0; background: #222; border: 1px solid #444; border-top: none; border-radius: 0 0 8px 8px; max-height: 260px; overflow-y: auto; z-index: 1000; box-shadow: 0 8px 16px rgba(0,0,0,0.4);"
+                        ></div>
+                </div>
                 <div id="urun-listesi" class="grid">Yükleniyor...</div>
             </div>
 
@@ -57,6 +70,63 @@
                 </div>
             `).join("");
         }
+        function aramaOnerileriGoster() {
+            const aranan = document.getElementById("urun-arama").value.trim().toLocaleLowerCase("tr-TR");
+            const oneriKutusu = document.getElementById("arama-onerileri");
+
+            if (!aranan) {
+                oneriKutusu.style.display = "none";
+                oneriKutusu.innerHTML = "";
+                return;
+            }
+
+            const eslesenler = urunler.filter(u =>
+                u.UrunAdi.toLocaleLowerCase("tr-TR").includes(aranan) ||
+                u.Kategori.toLocaleLowerCase("tr-TR").includes(aranan)
+            );
+
+            if (eslesenler.length === 0) {
+                oneriKutusu.innerHTML = `<div style="padding: 0.8rem 1rem; color: #888;">Eşleşen ürün bulunamadı.</div>`;
+                oneriKutusu.style.display = "block";
+                return;
+            }
+
+            oneriKutusu.innerHTML = eslesenler.map(u => {
+                const stokVar = u.StokAdedi > 0;
+                return `
+                    <div 
+                        onclick="${stokVar ? `secenektenSepeteEkle(${u.UrunID})` : ''}"
+                        style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #333; cursor: ${stokVar ? 'pointer' : 'not-allowed'}; opacity: ${stokVar ? '1' : '0.5'};"
+                        onmouseover="this.style.background='#2c2c2c'"
+                        onmouseout="this.style.background='transparent'"
+                    >
+                        <div>
+                            <strong style="color: #fff;">${u.UrunAdi}</strong>
+                            <small style="color: #aaa; display: block;">${u.Kategori} • Stok: ${u.StokAdedi}</small>
+                        </div>
+                        <span style="color: #4ade80; font-weight: bold;">
+                            ${stokVar ? `${u.Fiyat} ₺ + Ekle` : 'Tükendi'}
+                        </span>
+                    </div>
+                `;
+            }).join("");
+
+            oneriKutusu.style.display = "block";
+        }
+
+        function secenektenSepeteEkle(urunId) {
+            sepeteEkle(urunId);
+            document.getElementById("urun-arama").value = "";
+            document.getElementById("arama-onerileri").style.display = "none";
+        }
+
+        // Arama kutusunun dışına tıklandığında açılır listeyi kapat
+        document.addEventListener("click", function (e) {
+            const kapsayici = document.getElementById("arama-kapsayici");
+            if (kapsayici && !kapsayici.contains(e.target)) {
+                document.getElementById("arama-onerileri").style.display = "none";
+            }
+        });        
 
         function sepeteEkle(urunId) {
             const urun = urunler.find(u => u.UrunID === urunId);
