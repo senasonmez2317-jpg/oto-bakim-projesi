@@ -37,11 +37,21 @@ INSERT INTO Musteri_Paketleri (KullaniciID, PaketID, KalanHak, BitisTarihi) VALU
 (3, 1, 5, DATEADD(DAY, 90, GETDATE()));
 
 -- 7. Oto Parça ve Aksesuar Ürünleri
-INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi) VALUES
-('Bosch Aerotwin Silecek Takımı', 'Yedek Parça', 750.00, 25),
-('Meguiar''s Hızlı Cila Spreyi 500ml', 'Bakım Kimyasalı', 520.00, 40),
-('Mikrofiber Kurulama Havlusu (90x60)', 'İç Aksesuar', 240.00, 60),
-('3D Havuzlu Oto Paspas Seti', 'İç Aksesuar', 1150.00, 15);
+IF NOT EXISTS (SELECT 1 FROM Urunler WHERE UrunAdi = N'Bosch Aerotwin Silecek Takımı')
+    INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
+    VALUES (N'Bosch Aerotwin Silecek Takımı', N'Yedek Parça', 750.00, 25);
+
+IF NOT EXISTS (SELECT 1 FROM Urunler WHERE UrunAdi = N'Meguiar''s Hızlı Cila Spreyi 500ml')
+    INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
+    VALUES (N'Meguiar''s Hızlı Cila Spreyi 500ml', N'Bakım Kimyasalı', 520.00, 40);
+
+IF NOT EXISTS (SELECT 1 FROM Urunler WHERE UrunAdi = N'Mikrofiber Kurulama Havlusu (90x60)')
+    INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
+    VALUES (N'Mikrofiber Kurulama Havlusu (90x60)', N'İç Aksesuar', 240.00, 60);
+
+IF NOT EXISTS (SELECT 1 FROM Urunler WHERE UrunAdi = N'3D Havuzlu Oto Paspas Seti')
+    INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
+    VALUES (N'3D Havuzlu Oto Paspas Seti', N'İç Aksesuar', 1150.00, 15);
 
 -- Ek tekil aksesuar ve bakım ürünleri
 INSERT INTO Urunler (UrunAdi, Kategori, Fiyat, StokAdedi)
@@ -62,7 +72,11 @@ FROM (VALUES
     (N'Araç Kokusu', N'İç Aksesuar', 150.00, 50),
     (N'Hızlı Detaylandırıcı 500ml', N'Bakım Kimyasalı', 380.00, 25),
     (N'Pasta Cila 250gr', N'Bakım Kimyasalı', 450.00, 20),
-    (N'Boya Koruma Wax 250gr', N'Bakım Kimyasalı', 520.00, 20)
+    (N'Boya Koruma Wax 250gr', N'Bakım Kimyasalı', 520.00, 20),
+    (N'Oto Cam Buz Kazıyıcı', N'Yol Güvenliği', 95.00, 40),
+    (N'Dijital Lastik Basınç Ölçer', N'Yol Güvenliği', 480.00, 20),
+    (N'Araç İçi Telefon Tutucu', N'İç Aksesuar', 390.00, 25),
+    (N'Akü Takviye Kablosu 600A', N'Yol Güvenliği', 650.00, 15)
 ) AS v(UrunAdi, Kategori, Fiyat, StokAdedi)
 WHERE NOT EXISTS (
     SELECT 1 FROM Urunler u WHERE u.UrunAdi = v.UrunAdi

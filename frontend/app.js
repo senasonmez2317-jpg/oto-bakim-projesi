@@ -33,11 +33,26 @@ function navbarGuncelle() {
 
     if (user) {
         userAlan.innerHTML = `
-            <span style="color:#2ecc71; margin-right:10px;">Merhaba, ${user.AdSoyad}</span>
-            <button class="secondary" style="padding:0.4rem 0.8rem; font-size:0.85rem;" onclick="cikisYap()">Çıkış</button>
+            <div class="nav-user-content">
+                <span class="nav-user-name" id="nav-user-name"></span>
+                <span class="nav-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="3.5"></circle>
+                        <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+                    </svg>
+                </span>
+                <span class="nav-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path>
+                        <path d="M10 21h4"></path>
+                    </svg>
+                </span>
+                <button class="nav-logout" type="button" onclick="cikisYap()">Çıkış</button>
+            </div>
         `;
+        userAlan.querySelector("#nav-user-name").textContent = `Merhaba, ${user.AdSoyad}`;
     } else {
-        userAlan.innerHTML = `<span style="color:#888;">Misafir</span>`;
+        userAlan.innerHTML = `<span class="nav-guest">Misafir</span>`;
     }
 }
 

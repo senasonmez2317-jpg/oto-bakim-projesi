@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Aksesuar Mağazası</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
     <nav>
@@ -19,22 +19,68 @@
     </nav>
 
     <div class="container">
-        <div class="grid" style="grid-template-columns: 2fr 1fr; align-items: start;">
+        <div class="grid store-layout">
             <!-- ÜRÜN KATALOĞU -->
             <div>
-                <h2>Oto Aksesuar & Bakım Ürünleri</h2>
-                <div id="arama-kapsayici" style="position: relative; margin-bottom: 1.5rem;">
-                    <input
-                        type="text"
-                        id="urun-arama"
-                        placeholder="Aksesuar veya kategori ara (örn: mo)..."
-                        oninput="aramaOnerileriGoster()"
-                        style="width: 100%; padding: 0.8rem 1rem; border-radius: 8px; border: 1px solid #333; background: #1e1e1e; color: #fff; box-sizing: border-box; outline: none;"
+                <div class="catalog-heading">
+                    <h2>Oto Aksesuar & Bakım Ürünleri</h2>
+                    <span id="urun-sayisi" class="product-count" aria-live="polite">Ürünler yükleniyor...</span>
+                </div>
+                <div id="arama-kapsayici" class="search-toolbar">
+                    <div class="search-field">
+                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                            <path d="m16 16 4.5 4.5"></path>
+                        </svg>
+                        <input
+                            type="search"
+                            id="urun-arama"
+                            placeholder="Aradığınız oto aksesuar veya bakım ürününü yazın..."
+                            oninput="aramaOnerileriGoster(); urunleriCiz();"
+                        >
+                        <div id="arama-onerileri" class="search-suggestions"></div>
+                    </div>
+                    <button
+                        type="button"
+                        id="filtrele-btn"
+                        class="filter-toggle"
+                        aria-expanded="true"
+                        aria-controls="kategori-cipleri"
+                        onclick="kategorileriToggle()"
                     >
-                    <div
-                        id="arama-onerileri"
-                        style="display:none; position: absolute; top: 100%; left: 0; right: 0; background: #222; border: 1px solid #444; border-top: none; border-radius: 0 0 8px 8px; max-height: 260px; overflow-y: auto; z-index: 1000; box-shadow: 0 8px 16px rgba(0,0,0,0.4);"
-                        ></div>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M4 7h9M17 7h3M4 17h3m5 0h8"></path>
+                            <circle cx="15" cy="7" r="2"></circle>
+                            <circle cx="9" cy="17" r="2"></circle>
+                        </svg>
+                        Filtrele
+                    </button>
+                </div>
+                <div id="kategori-cipleri" class="category-chips" aria-label="Ürün kategorileri">
+                    <button type="button" class="category-chip active" data-category="all" onclick="kategoriSec('all', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+                        Tümü
+                    </button>
+                    <button type="button" class="category-chip" data-category="parts" onclick="kategoriSec('parts', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"></path></svg>
+                        Yedek Parça
+                    </button>
+                    <button type="button" class="category-chip" data-category="chemicals" onclick="kategoriSec('chemicals', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"></path><path d="M8 15h8"></path></svg>
+                        Bakım Kimyasalları
+                    </button>
+                    <button type="button" class="category-chip" data-category="interior" onclick="kategoriSec('interior', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M8 6V4h8v2M5 14h14M9 20v-4h6v4"></path></svg>
+                        İç Aksesuar
+                    </button>
+                    <button type="button" class="category-chip" data-category="exterior" onclick="kategoriSec('exterior', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 14 2-6h14l2 6v5h-2v-2H5v2H3zM5 14h14M7 17h.01M17 17h.01"></path><path d="m7 8 1.5-3h7L17 8"></path></svg>
+                        Dış Aksesuar
+                    </button>
+                    <button type="button" class="category-chip" data-category="equipment" onclick="kategoriSec('equipment', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"></path><path d="m16 5 3 3"></path></svg>
+                        Ekipmanlar
+                    </button>
                 </div>
                 <div id="urun-listesi" class="grid">Yükleniyor...</div>
             </div>
@@ -49,16 +95,38 @@
         </div>
     </div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
     <script>
         let urunler = [];
         let sepet = [];
+        let seciliKategori = "all";
 
         async function urunleriYukle() {
             const res = await fetch(`${API_URL}/urunler`);
             urunler = await res.json();
+            urunleriCiz();
+        }
 
-            document.getElementById("urun-listesi").innerHTML = urunler.map(u => `
+        function urunleriCiz() {
+            const aranan = document.getElementById("urun-arama").value.trim().toLocaleLowerCase("tr-TR");
+            const kategoriEslesmeleri = {
+                parts: ["Yedek Parça"],
+                chemicals: ["Bakım Kimyasalı"],
+                interior: ["İç Aksesuar"],
+                exterior: ["Dış Aksesuar", "Yıkama Aksesuarı"],
+                equipment: ["Ekipmanlar", "Yol Güvenliği"]
+            };
+            const gorunenUrunler = urunler.filter(u => {
+                const kategoriUygun = seciliKategori === "all" ||
+                    (kategoriEslesmeleri[seciliKategori] || []).includes(u.Kategori);
+                const aramaUygun = !aranan ||
+                    u.UrunAdi.toLocaleLowerCase("tr-TR").includes(aranan) ||
+                    u.Kategori.toLocaleLowerCase("tr-TR").includes(aranan);
+                return kategoriUygun && aramaUygun;
+            });
+
+            document.getElementById("urun-sayisi").innerText = `${gorunenUrunler.length} Ürün Listeleniyor`;
+            document.getElementById("urun-listesi").innerHTML = gorunenUrunler.length ? gorunenUrunler.map(u => `
                 <div class="card">
                     <span class="badge">${u.Kategori}</span>
                     <h3 style="margin-top:0.6rem;">${u.UrunAdi}</h3>
@@ -68,7 +136,22 @@
                         ${u.StokAdedi > 0 ? "Sepete Ekle" : "Tükendi"}
                     </button>
                 </div>
-            `).join("");
+            `).join("") : `<p class="empty-products">Bu filtreye uygun ürün bulunamadı.</p>`;
+        }
+
+        function kategoriSec(kategori, buton) {
+            seciliKategori = kategori;
+            document.querySelectorAll(".category-chip").forEach(chip => {
+                chip.classList.toggle("active", chip === buton);
+            });
+            urunleriCiz();
+        }
+
+        function kategorileriToggle() {
+            const cipler = document.getElementById("kategori-cipleri");
+            const acik = document.getElementById("filtrele-btn").getAttribute("aria-expanded") === "true";
+            cipler.hidden = acik;
+            document.getElementById("filtrele-btn").setAttribute("aria-expanded", String(!acik));
         }
         function aramaOnerileriGoster() {
             const aranan = document.getElementById("urun-arama").value.trim().toLocaleLowerCase("tr-TR");
@@ -118,6 +201,7 @@
             sepeteEkle(urunId);
             document.getElementById("urun-arama").value = "";
             document.getElementById("arama-onerileri").style.display = "none";
+            urunleriCiz();
         }
 
         // Arama kutusunun dışına tıklandığında açılır listeyi kapat
