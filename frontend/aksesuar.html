@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Aksesuar Mağazası</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
     <nav>
@@ -86,16 +86,45 @@
             </div>
 
             <!-- SEPET KUTUSU -->
-            <div class="card">
-                <h2>Sepetim</h2>
-                <div id="sepet-icerik" style="color:#888; margin-bottom:1rem;">Sepetiniz boş.</div>
-                <div id="sepet-toplam" class="price" style="display:none;">Toplam: 0 ₺</div>
-                <button id="siparis-btn" style="width:100%; display:none;" onclick="siparisiTamamla()">Siparişi Onayla</button>
+            <div class="card cart-panel">
+                <div class="cart-heading">
+                    <h2>Sepetim</h2>
+                    <span id="sepet-urun-sayisi" class="cart-count" hidden>0 ürün</span>
+                </div>
+                <div id="sepet-bos" class="cart-empty">
+                    <div class="cart-empty-icon" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M7 10h5l4.4 21.3a4 4 0 0 0 3.9 3.2h17.1a4 4 0 0 0 3.8-2.8L45 18H14"></path>
+                            <circle cx="21" cy="41" r="2.5"></circle>
+                            <circle cx="37" cy="41" r="2.5"></circle>
+                        </svg>
+                    </div>
+                    <h3>Sepetiniz Boş</h3>
+                    <p class="cart-empty-description">Sepetinize ürün ekleyerek hemen başlayın</p>
+                    <div class="cart-promo">
+                        <span class="cart-promo-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 12h18M12 3v18"></path>
+                                <path d="m5 5 14 14M19 5 5 19"></path>
+                            </svg>
+                        </span>
+                        <span>Hızlı Teslimat Fırsatlarını Keşfet</span>
+                    </div>
+                    <div class="cart-campaign">
+                        <span class="cart-campaign-label">SANA ÖZEL</span>
+                        <strong>%10 İndirim Fırsatını Yakala!</strong>
+                    </div>
+                </div>
+                <div id="sepet-icerik" class="cart-items" hidden></div>
+                <div class="cart-summary">
+                    <div id="sepet-toplam" class="cart-total" hidden></div>
+                    <button id="siparis-btn" class="cart-checkout" type="button" hidden onclick="siparisiTamamla()">Siparişi Onayla</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=5"></script>
     <script>
         let urunler = [];
         let sepet = [];
@@ -127,16 +156,47 @@
 
             document.getElementById("urun-sayisi").innerText = `${gorunenUrunler.length} Ürün Listeleniyor`;
             document.getElementById("urun-listesi").innerHTML = gorunenUrunler.length ? gorunenUrunler.map(u => `
-                <div class="card">
-                    <span class="badge">${u.Kategori}</span>
-                    <h3 style="margin-top:0.6rem;">${u.UrunAdi}</h3>
-                    <div class="price">${u.Fiyat} ₺</div>
-                    <p style="color:#aaa; font-size:0.9rem; margin-bottom:1rem;">Stok: <strong>${u.StokAdedi}</strong> adet</p>
-                    <button ${u.StokAdedi <= 0 ? 'disabled style="background:#444; cursor:not-allowed;"' : ''} onclick="sepeteEkle(${u.UrunID})">
-                        ${u.StokAdedi > 0 ? "Sepete Ekle" : "Tükendi"}
-                    </button>
-                </div>
+                ${urunKartiOlustur(u)}
             `).join("") : `<p class="empty-products">Bu filtreye uygun ürün bulunamadı.</p>`;
+        }
+
+        function urunKartiOlustur(urun) {
+            const kategoriGorselleri = {
+                "Yedek Parça": ["parts", "yedek-parca.png", '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"></path>'],
+                "Bakım Kimyasalı": ["chemicals", "bakim-kimyasallari.png", '<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"></path><path d="M8 15h8"></path>'],
+                "İç Aksesuar": ["interior", "ic-aksesuar.png", '<path d="M5 20V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12M8 6V4h8v2M5 14h14M9 20v-4h6v4"></path>'],
+                "Dış Aksesuar": ["exterior", "dis-aksesuar.png", '<path d="m3 14 2-6h14l2 6v5h-2v-2H5v2H3zM5 14h14M7 17h.01M17 17h.01"></path><path d="m7 8 1.5-3h7L17 8"></path>'],
+                "Yıkama Aksesuarı": ["washing", "yikama-aksesuari.png", '<path d="M4 20h16M6 17l2-8h8l2 8M9 9l1-5h4l1 5M9 13h6"></path>'],
+                "Ekipmanlar": ["equipment", "ekipmanlar.png", '<path d="M12 3 3.5 19h17L12 3z"></path><path d="M12 9v4m0 3h.01"></path>'],
+                "Yol Güvenliği": ["safety", "yol-guvenligi.png", '<path d="M12 3 3.5 19h17L12 3z"></path><path d="M12 9v4m0 3h.01"></path>']
+            };
+            const [gorselSinifi, gorselDosyasi, ikon] = kategoriGorselleri[urun.Kategori] || ["general", null, '<path d="M5 16h14l-1.5-6h-11L5 16z"></path><circle cx="8" cy="18" r="1.5"></circle><circle cx="16" cy="18" r="1.5"></circle><path d="m7 10 1.5-3h7L17 10"></path>'];
+
+            return `
+                <article class="card product-card">
+                    <div class="product-art product-art-${gorselSinifi}" aria-hidden="true">
+                        ${gorselDosyasi ? `<img class="product-art-image" src="images/${gorselDosyasi}" alt="" onerror="this.hidden = true; this.nextElementSibling.removeAttribute('hidden');">` : ""}
+                        <svg class="product-art-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" hidden>${ikon}</svg>
+                    </div>
+                    <div class="product-card-info">
+                        <span class="product-badge">${urun.Kategori}</span>
+                        <h3 class="product-title">${urun.UrunAdi}</h3>
+                        <div class="product-rating" aria-label="Örnek puan: 4.8 üzerinden 5, 124 değerlendirme">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9z"></path></svg>
+                            <span>4.8</span>
+                            <span class="product-review-count">(124)</span>
+                        </div>
+                    </div>
+                    <div class="product-purchase">
+                        <div class="product-price">${urun.Fiyat} ₺</div>
+                        <p class="product-stock">Stokta: <strong>${urun.StokAdedi}</strong> adet</p>
+                        <button class="product-add" ${urun.StokAdedi <= 0 ? "disabled" : ""} onclick="sepeteEkle(${urun.UrunID})">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 9H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+                            <span>${urun.StokAdedi > 0 ? "Sepete Ekle" : "Tükendi"}</span>
+                        </button>
+                    </div>
+                </article>
+            `;
         }
 
         function kategoriSec(kategori, buton) {
@@ -158,7 +218,7 @@
             const oneriKutusu = document.getElementById("arama-onerileri");
 
             if (!aranan) {
-                oneriKutusu.style.display = "none";
+                oneriKutusu.classList.remove("is-visible");
                 oneriKutusu.innerHTML = "";
                 return;
             }
@@ -169,38 +229,33 @@
             );
 
             if (eslesenler.length === 0) {
-                oneriKutusu.innerHTML = `<div style="padding: 0.8rem 1rem; color: #888;">Eşleşen ürün bulunamadı.</div>`;
-                oneriKutusu.style.display = "block";
+                oneriKutusu.innerHTML = `<div class="search-suggestion-empty">Eşleşen ürün bulunamadı.</div>`;
+                oneriKutusu.classList.add("is-visible");
                 return;
             }
 
             oneriKutusu.innerHTML = eslesenler.map(u => {
                 const stokVar = u.StokAdedi > 0;
                 return `
-                    <div 
-                        onclick="${stokVar ? `secenektenSepeteEkle(${u.UrunID})` : ''}"
-                        style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border-bottom: 1px solid #333; cursor: ${stokVar ? 'pointer' : 'not-allowed'}; opacity: ${stokVar ? '1' : '0.5'};"
-                        onmouseover="this.style.background='#2c2c2c'"
-                        onmouseout="this.style.background='transparent'"
-                    >
+                    <div class="search-suggestion${stokVar ? "" : " is-unavailable"}" ${stokVar ? `onclick="secenektenSepeteEkle(${u.UrunID})"` : ""}>
                         <div>
-                            <strong style="color: #fff;">${u.UrunAdi}</strong>
-                            <small style="color: #aaa; display: block;">${u.Kategori} • Stok: ${u.StokAdedi}</small>
+                            <strong class="search-suggestion-name">${u.UrunAdi}</strong>
+                            <small class="search-suggestion-meta">${u.Kategori} • Stok: ${u.StokAdedi}</small>
                         </div>
-                        <span style="color: #4ade80; font-weight: bold;">
+                        <span class="search-suggestion-price">
                             ${stokVar ? `${u.Fiyat} ₺ + Ekle` : 'Tükendi'}
                         </span>
                     </div>
                 `;
             }).join("");
 
-            oneriKutusu.style.display = "block";
+            oneriKutusu.classList.add("is-visible");
         }
 
         function secenektenSepeteEkle(urunId) {
             sepeteEkle(urunId);
             document.getElementById("urun-arama").value = "";
-            document.getElementById("arama-onerileri").style.display = "none";
+            document.getElementById("arama-onerileri").classList.remove("is-visible");
             urunleriCiz();
         }
 
@@ -208,7 +263,7 @@
         document.addEventListener("click", function (e) {
             const kapsayici = document.getElementById("arama-kapsayici");
             if (kapsayici && !kapsayici.contains(e.target)) {
-                document.getElementById("arama-onerileri").style.display = "none";
+                document.getElementById("arama-onerileri").classList.remove("is-visible");
             }
         });        
 
@@ -231,13 +286,17 @@
 
         function sepetiCiz() {
             const alan = document.getElementById("sepet-icerik");
+            const bosAlan = document.getElementById("sepet-bos");
             const toplamAlan = document.getElementById("sepet-toplam");
             const btn = document.getElementById("siparis-btn");
+            const urunSayisi = document.getElementById("sepet-urun-sayisi");
 
             if (sepet.length === 0) {
-                alan.innerHTML = "Sepetiniz boş.";
-                toplamAlan.style.display = "none";
-                btn.style.display = "none";
+                bosAlan.hidden = false;
+                alan.hidden = true;
+                toplamAlan.hidden = true;
+                btn.hidden = true;
+                urunSayisi.hidden = true;
                 return;
             }
 
@@ -245,19 +304,24 @@
             alan.innerHTML = sepet.map((item, index) => {
                 toplam += item.Adet * item.BirimFiyat;
                 return `
-                    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.5rem 0; border-bottom:1px solid #2b2b2b; color:#fff;">
-                        <div>
-                            <strong>${item.UrunAdi}</strong><br>
-                            <small style="color:#aaa;">${item.Adet} x ${item.BirimFiyat} ₺</small>
+                    <div class="cart-item">
+                        <div class="cart-item-details">
+                            <strong>${item.UrunAdi}</strong>
+                            <small>${item.Adet} × ${item.BirimFiyat} ₺</small>
                         </div>
-                        <button class="secondary" style="padding:0.2rem 0.6rem;" onclick="sepettenCikar(${index})">X</button>
+                        <button class="secondary cart-remove" type="button" aria-label="${item.UrunAdi} ürününü sepetten çıkar" onclick="sepettenCikar(${index})">×</button>
                     </div>
                 `;
             }).join("");
 
+            const toplamAdet = sepet.reduce((adet, item) => adet + item.Adet, 0);
+            bosAlan.hidden = true;
+            alan.hidden = false;
             toplamAlan.innerText = `Toplam: ${toplam} ₺`;
-            toplamAlan.style.display = "block";
-            btn.style.display = "block";
+            toplamAlan.hidden = false;
+            btn.hidden = false;
+            urunSayisi.innerText = `${toplamAdet} ürün`;
+            urunSayisi.hidden = false;
         }
 
         function sepettenCikar(index) {
@@ -289,6 +353,7 @@
             if (res.ok) {
                 alert("Siparişiniz alındı! Stoklar otomatik güncellendi.");
                 sepet = [];
+                sepetiCiz();
                 sepetiCiz();
                 urunleriYukle();
             } else {
