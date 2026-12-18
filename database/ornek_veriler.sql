@@ -99,3 +99,21 @@ GO
 SELECT * FROM Urunler; -- Stokların 24 ve 39 olduğunu gör
 SELECT * FROM vw_RandevuListesi; -- Hazır görünümü test et
 GO
+USE OtoBakimDB;
+GO
+
+-- Berken Admin kayıt
+IF NOT EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE Email = 'berkenasafciftci@gmail.com')
+BEGIN
+    INSERT INTO dbo.Kullanicilar (AdSoyad, Telefon, Email, Sifre, Rol)
+    VALUES ('Berken Çiftci', '0505 970 64 23', 'berkenasafciftci@gmail.com', 'Asaf7321', 'Admin');
+END
+GO
+
+-- Sena sende buraya yazcan aynı sekilde
+IF NOT EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE Email = 'arkadasin@gmail.com')
+BEGIN
+    INSERT INTO dbo.Kullanicilar (AdSoyad, Telefon, Email, Sifre, Rol)
+    VALUES ('Kendi giris yaptigin yerin ad soyadi sena buralari tek tek yaz', '05XXXXXXXXX', 'arkadasin@gmail.com', '123456', 'Admin');
+END
+GO
