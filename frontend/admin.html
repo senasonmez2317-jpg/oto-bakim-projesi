@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Yönetim Paneli</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
     <nav>
@@ -19,79 +19,140 @@
     </nav>
 
     <div class="container">
+        <section class="admin-kpi-grid" aria-label="Yönetim özeti">
+            <article class="card admin-kpi-card">
+                <span class="admin-kpi-label">Toplam Randevu</span>
+                <strong id="kpi-toplam-randevu" class="admin-kpi-value">—</strong>
+            </article>
+            <article class="card admin-kpi-card">
+                <span class="admin-kpi-label">Bekleyen</span>
+                <strong id="kpi-bekleyen" class="admin-kpi-value">—</strong>
+            </article>
+            <article class="card admin-kpi-card">
+                <span class="admin-kpi-label">İşlemde</span>
+                <strong id="kpi-islemde" class="admin-kpi-value">—</strong>
+            </article>
+            <article class="card admin-kpi-card">
+                <span class="admin-kpi-label">Toplam Ürün</span>
+                <strong id="kpi-toplam-urun" class="admin-kpi-value">—</strong>
+            </article>
+        </section>
+
         <h2>Servis & Randevu Yönetimi</h2>
-        <p style="color:#aaa; margin-bottom:1rem;">Randevu durumunu <strong>Tamamlandi</strong> yaptığınızda paket kullanımlı işlemlerin hakkı otomatik 1 düşer.</p>
+        <p class="admin-note">Randevu durumunu <strong>Tamamlandi</strong> yaptığınızda paket kullanımlı işlemlerin hakkı otomatik 1 düşer.</p>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Müşteri</th>
-                    <th>Araç / Plaka</th>
-                    <th>İşlem</th>
-                    <th>Tarih</th>
-                    <th>Tutar</th>
-                    <th>Durum</th>
-                    <th>İşlem Yap</th>
-                </tr>
-            </thead>
-            <tbody id="admin-randevu-tablosu">
-                <tr><td colspan="8">Yükleniyor...</td></tr>
-            </tbody>
-        </table>
+        <div class="admin-table-wrapper">
+            <table class="admin-table admin-appointments-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Müşteri</th>
+                        <th>Araç / Plaka</th>
+                        <th>İşlem</th>
+                        <th>Tarih</th>
+                        <th>Tutar</th>
+                        <th>Durum</th>
+                        <th>İşlem Yap</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-randevu-tablosu">
+                    <tr><td colspan="8">Yükleniyor...</td></tr>
+                </tbody>
+            </table>
+        </div>
 
-        <h2 style="margin-top:3rem;">Güncel Ürün Stok Durumu</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th>Ürün ID</th>
-                    <th>Ürün Adı</th>
-                    <th>Kategori</th>
-                    <th>Fiyat</th>
-                    <th>Kalan Stok</th>
-                </tr>
-            </thead>
-            <tbody id="admin-stok-tablosu"></tbody>
-        </table>
+        <div class="admin-stock-heading">
+            <h2 class="admin-section-title">Güncel Ürün Stok Durumu</h2>
+            <input id="admin-stok-arama" class="admin-stock-search" type="search" placeholder="Ürün veya kategori ara..." aria-label="Ürün adı veya kategori ara">
+        </div>
+        <div class="admin-table-wrapper">
+            <table class="admin-table admin-stock-table">
+                <thead>
+                    <tr>
+                        <th>Ürün ID</th>
+                        <th>Ürün Adı</th>
+                        <th>Kategori</th>
+                        <th>Fiyat</th>
+                        <th>Kalan Stok</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-stok-tablosu"></tbody>
+            </table>
+        </div>
     </div>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=14"></script>
     <script>
+        const adminDurumEtiketleri = {
+            Bekliyor: { metin: "Bekliyor", sinif: "status-badge--pending" },
+            Islemde: { metin: "İşlemde", sinif: "status-badge--in-progress" },
+            "İşlemde": { metin: "İşlemde", sinif: "status-badge--in-progress" },
+            Tamamlandi: { metin: "Tamamlandı", sinif: "status-badge--confirmed" },
+            "Tamamlandı": { metin: "Tamamlandı", sinif: "status-badge--confirmed" },
+            Iptal: { metin: "İptal", sinif: "status-badge--cancelled" },
+            "İptal": { metin: "İptal", sinif: "status-badge--cancelled" }
+        };
+
         async function verileriYukle() {
             const rRes = await fetch(`${API_URL}/randevular`);
+            if (!rRes.ok) throw new Error("Randevu listesi alınamadı.");
             const randevular = await rRes.json();
+            const bekleyenSayisi = randevular.filter(r => r.Durum === "Bekliyor").length;
+            const islemdeSayisi = randevular.filter(r => r.Durum === "Islemde" || r.Durum === "İşlemde").length;
 
-            document.getElementById("admin-randevu-tablosu").innerHTML = randevular.map(r => `
-                <tr>
-                    <td>#${r.RandevuID}</td>
-                    <td>${r.MusteriAdi}<br><small style="color:#888;">${r.Telefon}</small></td>
-                    <td><strong>${r.Plaka}</strong><br><small style="color:#aaa;">${r.MarkaModel} (${r.KasaTipi})</small></td>
-                    <td>${r.IslemAdi}</td>
-                    <td>${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
-                    <td>${r.ToplamTutar} ₺</td>
-                    <td><span class="badge">${r.Durum}</span></td>
-                    <td>
-                        <select style="padding:0.4rem; width:auto;" onchange="durumGuncelle(${r.RandevuID}, this.value)">
-                            <option value="Bekliyor" ${r.Durum === "Bekliyor" ? "selected" : ""}>Bekliyor</option>
-                            <option value="Islemde" ${r.Durum === "Islemde" ? "selected" : ""}>Islemde</option>
-                            <option value="Tamamlandi" ${r.Durum === "Tamamlandi" ? "selected" : ""}>Tamamlandi</option>
-                            <option value="Iptal" ${r.Durum === "Iptal" ? "selected" : ""}>Iptal</option>
-                        </select>
-                    </td>
-                </tr>
-            `).join("");
+            document.getElementById("kpi-toplam-randevu").textContent = randevular.length;
+            document.getElementById("kpi-bekleyen").textContent = bekleyenSayisi;
+            document.getElementById("kpi-islemde").textContent = islemdeSayisi;
+
+            document.getElementById("admin-randevu-tablosu").innerHTML = randevular.map(r => {
+                const durum = adminDurumEtiketleri[r.Durum] || {
+                    metin: r.Durum || "Bilinmiyor",
+                    sinif: "status-badge--neutral"
+                };
+                return `
+                    <tr>
+                        <td>#${r.RandevuID}</td>
+                        <td class="admin-nowrap">${r.MusteriAdi}<br><small class="admin-subtext">${r.Telefon}</small></td>
+                        <td><strong class="plate-badge">${r.Plaka}</strong><br><small class="admin-subtext">${r.MarkaModel} (${r.KasaTipi})</small></td>
+                        <td>${r.IslemAdi}</td>
+                        <td class="admin-nowrap">${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
+                        <td class="admin-nowrap">${Number(r.ToplamTutar).toLocaleString("tr-TR")} ₺</td>
+                        <td><span class="status-badge ${durum.sinif}">${durum.metin}</span></td>
+                        <td>
+                            <select class="admin-status-select" onchange="durumGuncelle(${r.RandevuID}, this.value)">
+                                <option value="Bekliyor" ${r.Durum === "Bekliyor" ? "selected" : ""}>Bekliyor</option>
+                                <option value="Islemde" ${r.Durum === "Islemde" || r.Durum === "İşlemde" ? "selected" : ""}>İşlemde</option>
+                                <option value="Tamamlandi" ${r.Durum === "Tamamlandi" || r.Durum === "Tamamlandı" ? "selected" : ""}>Tamamlandı</option>
+                                <option value="Iptal" ${r.Durum === "Iptal" || r.Durum === "İptal" ? "selected" : ""}>İptal</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
 
             const uRes = await fetch(`${API_URL}/urunler`);
+            if (!uRes.ok) throw new Error("Ürün listesi alınamadı.");
             const urunler = await uRes.json();
+            document.getElementById("kpi-toplam-urun").textContent = urunler.length;
             document.getElementById("admin-stok-tablosu").innerHTML = urunler.map(u => `
                 <tr>
                     <td>#${u.UrunID}</td>
-                    <td>${u.UrunAdi}</td>
-                    <td>${u.Kategori}</td>
-                    <td>${u.Fiyat} ₺</td>
-                    <td><strong>${u.StokAdedi}</strong></td>
+                    <td class="admin-product-name">${u.UrunAdi}</td>
+                    <td class="admin-product-category"><span class="product-badge">${u.Kategori}</span></td>
+                    <td class="admin-nowrap">${Number(u.Fiyat).toLocaleString("tr-TR")} ₺</td>
+                    <td><strong class="stock-badge ${Number(u.StokAdedi) <= 20 ? "stock-badge--low" : "stock-badge--normal"}">${u.StokAdedi}</strong></td>
                 </tr>
             `).join("");
+            urunleriFiltrele();
+        }
+
+        function urunleriFiltrele() {
+            const arama = document.getElementById("admin-stok-arama").value.trim().toLocaleLowerCase("tr-TR");
+            document.querySelectorAll("#admin-stok-tablosu tr").forEach(row => {
+                const urunAdi = row.querySelector(".admin-product-name").textContent.toLocaleLowerCase("tr-TR");
+                const kategori = row.querySelector(".admin-product-category").textContent.toLocaleLowerCase("tr-TR");
+                row.hidden = !urunAdi.includes(arama) && !kategori.includes(arama);
+            });
         }
 
         async function durumGuncelle(randevuId, yeniDurum) {
@@ -103,18 +164,22 @@
             const data = await res.json();
             if (res.ok) {
                 alert(data.mesaj);
-                verileriYukle();
+                await verileriYukle();
             } else {
                 alert("Durum güncellenemedi.");
             }
         }
 
         const aktifUser = getAktifKullanici();
+        document.getElementById("admin-stok-arama").addEventListener("input", urunleriFiltrele);
         if (!aktifUser || aktifUser.Rol !== "Admin") {
             alert("Bu sayfaya sadece yetkili personel (Admin) erişebilir.");
             window.location.href = "index.html";
         } else {
-            verileriYukle();
+            verileriYukle().catch(error => {
+                console.error("Yönetim paneli verileri yüklenemedi:", error);
+                alert("Yönetim paneli verileri yüklenirken hata oluştu.");
+            });
         }
     </script>
 </body>
