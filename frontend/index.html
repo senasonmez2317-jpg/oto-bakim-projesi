@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Ana Sayfa</title>
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
     <nav>
@@ -31,7 +31,7 @@
                     <label>Şifre</label>
                     <input type="password" id="giris-sifre" placeholder="••••••">
                 </div>
-                <button onclick="girisYap()">Giriş Yap</button>
+                <button class="btn-primary" onclick="girisYap()">Giriş Yap</button>
             </div>
 
             <div class="card">
@@ -57,7 +57,7 @@
         </div>
 
         <!-- KULLANICI ARAÇ YÖNETİMİ (Giriş yapıldıysa görünür) -->
-        <div id="arac-bolumu" style="display: none;" class="grid">
+        <div id="arac-bolumu" class="grid" hidden>
             <div class="card">
                 <h2>Yeni Araç Ekle</h2>
                 <div class="form-group">
@@ -77,31 +77,31 @@
                         <option value="Ticari">Ticari</option>
                     </select>
                 </div>
-                <button onclick="aracEkle()">Aracı Kaydet</button>
+                <button class="btn-primary" onclick="aracEkle()">Aracı Kaydet</button>
             </div>
 
             <div class="card">
                 <h2>Kayıtlı Araçlarım</h2>
-                <div id="arac-listesi">Yükleniyor...</div>
+                <div id="arac-listesi" class="vehicle-list">Yükleniyor...</div>
             </div>
         </div>
 
         <!-- HİZMETLER VİTRİNİ -->
         <h2>Bakım Hizmetlerimiz</h2>
-        <div id="hizmet-listesi" class="grid">Yükleniyor...</div>
+        <div id="hizmet-listesi" class="grid service-grid">Yükleniyor...</div>
 
         <!-- PAKETLER VİTRİNİ -->
         <h2>Avantajlı Bakım Paketleri</h2>
-        <div id="paket-listesi" class="grid">Yükleniyor...</div>
+        <div id="paket-listesi" class="grid package-grid">Yükleniyor...</div>
     </div>
 
-    <script src="app.js?v=2"></script>
+    <script src="app.js?v=9"></script>
     <script>
         async function sayfaYukle() {
             const user = getAktifKullanici();
             if (user) {
-                document.getElementById("auth-bolumu").style.display = "none";
-                document.getElementById("arac-bolumu").style.display = "grid";
+                document.getElementById("auth-bolumu").hidden = true;
+                document.getElementById("arac-bolumu").hidden = false;
                 araclariGetir(user.KullaniciID);
             }
 
@@ -109,23 +109,42 @@
             const hRes = await fetch(`${API_URL}/hizmetler`);
             const hizmetler = await hRes.json();
             document.getElementById("hizmet-listesi").innerHTML = hizmetler.map(h => `
-                <div class="card">
-                    <h3>${h.HizmetAdi}</h3>
-                    <p style="color:#aaa; font-size:0.9rem;">${h.Aciklama || ""}</p>
-                    <div class="price">${h.TabanFiyat} ₺</div>
-                    <small style="color:#888;">Tahmini Süre: ${h.SureDakika} dk</small>
-                </div>
+                <article class="card showcase-card service-card">
+                    <div class="showcase-card-content">
+                        <div class="service-icon-badge" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.5 7.5 9.5 4.3-2 7.5-5 7.5-9.5V6L12 3z"></path>
+                                <path d="m8.5 12 2.2 2.2 4.8-4.8"></path>
+                            </svg>
+                        </div>
+                        <h3>${h.HizmetAdi}</h3>
+                        <p class="service-description">${h.Aciklama || ""}</p>
+                        <div class="service-duration">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M12 7v5l3 2"></path>
+                            </svg>
+                            <span>Tahmini Süre: ${h.SureDakika} dk</span>
+                        </div>
+                        <div class="service-price">${h.TabanFiyat} ₺</div>
+                    </div>
+                    <a class="btn-primary" href="randevu.html">Randevu Al</a>
+                </article>
             `).join("");
 
             // Paketleri çek
             const pRes = await fetch(`${API_URL}/paketler`);
             const paketler = await pRes.json();
             document.getElementById("paket-listesi").innerHTML = paketler.map(p => `
-                <div class="card">
-                    <h3>${p.PaketAdi}</h3>
-                    <div class="price">${p.Fiyat} ₺</div>
-                    <p style="color:#ccc;">${p.KullanimHakki} Kullanım Hakkı • ${p.GecerlilikGun} Gün Geçerli</p>
-                </div>
+                <article class="card showcase-card package-card">
+                    <div class="showcase-card-content">
+                        <span class="package-badge">AVANTAJLI PAKET</span>
+                        <h3>${p.PaketAdi}</h3>
+                        <div class="package-price">${p.Fiyat} ₺</div>
+                        <p class="package-description">${p.KullanimHakki} Kullanım Hakkı <span aria-hidden="true">•</span> ${p.GecerlilikGun} Gün Geçerli</p>
+                    </div>
+                    <a class="btn-primary" href="randevu.html">Randevu Al</a>
+                </article>
             `).join("");
         }
 
@@ -165,13 +184,21 @@
             const araclar = await res.json();
             const alan = document.getElementById("arac-listesi");
             if (araclar.length === 0) {
-                alan.innerHTML = "<p style='color:#888;'>Henüz kayıtlı aracınız yok.</p>";
+                alan.innerHTML = '<p class="empty-state">Henüz kayıtlı aracınız yok.</p>';
                 return;
             }
             alan.innerHTML = araclar.map(a => `
-                <div style="padding:0.7rem; border-bottom:1px solid #2b2b2b;">
-                    <strong>${a.Plaka}</strong> - ${a.MarkaModel} <span class="badge">${a.KasaTipi}</span>
-                </div>
+                <article class="vehicle-item">
+                    <svg class="vehicle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m5 11 1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11"></path>
+                        <path d="M3.5 11h17v7h-17zM5.5 18v1.5m13-1.5v1.5M3.5 14h2m13 0h2"></path>
+                        <circle cx="7" cy="14.5" r=".7"></circle>
+                        <circle cx="17" cy="14.5" r=".7"></circle>
+                    </svg>
+                    <strong class="vehicle-plate">${a.Plaka}</strong>
+                    <span class="vehicle-meta">${a.MarkaModel}</span>
+                    <span class="vehicle-badge">${a.KasaTipi}</span>
+                </article>
             `).join("");
         }
 
