@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Aksesuar Mağazası</title>
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
     <nav>
@@ -17,6 +17,10 @@
         </div>
         <div id="nav-user"></div>
     </nav>
+
+    <div class="promo-banner">
+        <strong>senaberken</strong> kodu ile sepette <strong>%17 indirim</strong> fırsatını yakala!
+    </div>
 
     <div class="container">
         <div class="grid store-layout">
@@ -112,11 +116,28 @@
                     </div>
                     <div class="cart-campaign">
                         <span class="cart-campaign-label">SANA ÖZEL</span>
-                        <strong>%10 İndirim Fırsatını Yakala!</strong>
+                        <strong>senaberken kodu ile %17 indirim!</strong>
                     </div>
                 </div>
-                <div id="sepet-icerik" class="cart-items" hidden></div>
+                <div id="sepet-icerik" class="cart-items" hidden style="display: none;"></div>
+                <div class="kupon-alani">
+                    <input
+                        type="text"
+                        id="kuponKoduInput"
+                        placeholder="İndirim kodu (senaberken)"
+                        autocomplete="off"
+                        aria-label="İndirim kodu"
+                    >
+                    <button type="button" id="kuponUygulaBtn" class="btn-primary" onclick="kuponUygula()">Uygula</button>
+                </div>
+                <p id="kuponDurumMesaji"></p>
                 <div class="cart-summary">
+                    <div id="sepetOzetDetay" style="display: none;">
+                        <div>Ara Toplam: <strong id="araToplamTutar">0,00 ₺</strong></div>
+                        <div id="indirimSatiri" style="display: none;">
+                            İndirim (<span id="uygulananKuponAdi"></span> - %17): <span id="indirimTutari">-0,00 ₺</span>
+                        </div>
+                    </div>
                     <div id="sepet-toplam" class="cart-total" hidden></div>
                     <button id="siparis-btn" class="cart-checkout" type="button" hidden onclick="siparisiTamamla(this)">Siparişi Onayla</button>
                 </div>
@@ -126,10 +147,62 @@
 
     <script src="app.js?v=6"></script>
     <script>
+        const DEMO_KUPON_KODU = "senaberken";
+        const DEMO_INDIRIM_ORANI = 17;
+
         let urunler = [];
         let sepet = [];
         let seciliKategori = "all";
         let urunYuklemeDurumu = "loading";
+        let aktifIndirimOrani = 0;
+        let aktifKuponKodu = "";
+
+        function paraFormat(tutar) {
+            return Number(tutar).toLocaleString("tr-TR", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function kuponUygula() {
+            const input = document.getElementById("kuponKoduInput");
+            const mesajEl = document.getElementById("kuponDurumMesaji");
+            if (!input || !mesajEl) return;
+
+            const girilenKod = input.value.trim().toLowerCase();
+
+            if (!girilenKod) {
+                aktifIndirimOrani = 0;
+                aktifKuponKodu = "";
+                mesajEl.textContent = "Lütfen bir indirim kodu girin.";
+                mesajEl.style.color = "#b91c1c";
+                sepetiCiz();
+                return;
+            }
+
+            if (girilenKod === DEMO_KUPON_KODU) {
+                aktifIndirimOrani = DEMO_INDIRIM_ORANI;
+                aktifKuponKodu = "SENABERKEN";
+                mesajEl.textContent = "senaberken kodu uygulandı! %17 indirim aktif.";
+                mesajEl.style.color = "#3f6212";
+                bildirimGoster("senaberken kodu uygulandı: %17 indirim!", "success");
+            } else {
+                aktifIndirimOrani = 0;
+                aktifKuponKodu = "";
+                mesajEl.textContent = "Geçersiz kod. %17 indirim için senaberken yazın.";
+                mesajEl.style.color = "#b91c1c";
+                bildirimGoster("Geçersiz indirim kodu.", "error");
+            }
+
+            sepetiCiz();
+        }
+
+        document.getElementById("kuponKoduInput").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                kuponUygula();
+            }
+        });
 
         async function urunleriYukle() {
             const alan = document.getElementById("urun-listesi");
@@ -246,6 +319,7 @@
             cipler.hidden = acik;
             document.getElementById("filtrele-btn").setAttribute("aria-expanded", String(!acik));
         }
+
         function aramaOnerileriGoster() {
             const aranan = document.getElementById("urun-arama").value.trim().toLocaleLowerCase("tr-TR");
             const oneriKutusu = document.getElementById("arama-onerileri");
@@ -293,13 +367,12 @@
             urunleriCiz();
         }
 
-        // Arama kutusunun dışına tıklandığında açılır listeyi kapat
         document.addEventListener("click", function (e) {
             const kapsayici = document.getElementById("arama-kapsayici");
             if (kapsayici && !kapsayici.contains(e.target)) {
                 document.getElementById("arama-onerileri").classList.remove("is-visible");
             }
-        });        
+        });
 
         function sepeteEkle(urunId) {
             const urun = urunler.find(u => Number(u.UrunID) === Number(urunId));
@@ -328,13 +401,22 @@
         function sepetiCiz() {
             const alan = document.getElementById("sepet-icerik");
             const bosAlan = document.getElementById("sepet-bos");
+            const ozetDetay = document.getElementById("sepetOzetDetay");
+            const araToplamEl = document.getElementById("araToplamTutar");
+            const indirimSatiri = document.getElementById("indirimSatiri");
+            const kuponAdiEl = document.getElementById("uygulananKuponAdi");
+            const indirimTutariEl = document.getElementById("indirimTutari");
             const toplamAlan = document.getElementById("sepet-toplam");
             const btn = document.getElementById("siparis-btn");
             const urunSayisi = document.getElementById("sepet-urun-sayisi");
 
             if (sepet.length === 0) {
                 bosAlan.hidden = false;
+                bosAlan.style.display = "flex";
                 alan.hidden = true;
+                alan.style.display = "none";
+                ozetDetay.style.display = "none";
+                indirimSatiri.style.display = "none";
                 toplamAlan.textContent = "Toplam: 0 ₺";
                 toplamAlan.hidden = true;
                 btn.hidden = true;
@@ -343,10 +425,10 @@
                 return;
             }
 
-            let toplam = 0;
+            let araToplam = 0;
             alan.innerHTML = sepet.map((item, index) => {
                 const fiyat = Number(item.BirimFiyat);
-                toplam += item.Adet * fiyat;
+                araToplam += item.Adet * fiyat;
                 return `
                     <div class="cart-item">
                         <div class="cart-item-details">
@@ -360,8 +442,26 @@
 
             const toplamAdet = sepet.reduce((adet, item) => adet + item.Adet, 0);
             bosAlan.hidden = true;
+            bosAlan.style.display = "none";
             alan.hidden = false;
-            toplamAlan.textContent = `Toplam: ${toplam.toLocaleString("tr-TR")} ₺`;
+            alan.style.display = "flex";
+
+            if (aktifIndirimOrani > 0) {
+                const indirimTutari = (araToplam * aktifIndirimOrani) / 100;
+                const genelToplam = araToplam - indirimTutari;
+
+                ozetDetay.style.display = "grid";
+                araToplamEl.textContent = `${paraFormat(araToplam)} ₺`;
+                kuponAdiEl.textContent = aktifKuponKodu;
+                indirimTutariEl.textContent = `-${paraFormat(indirimTutari)} ₺`;
+                indirimSatiri.style.display = "block";
+                toplamAlan.textContent = `Genel Toplam: ${paraFormat(genelToplam)} ₺`;
+            } else {
+                ozetDetay.style.display = "none";
+                indirimSatiri.style.display = "none";
+                toplamAlan.textContent = `Toplam: ${araToplam.toLocaleString("tr-TR")} ₺`;
+            }
+
             toplamAlan.hidden = false;
             btn.hidden = false;
             urunSayisi.textContent = `${toplamAdet} ürün`;
@@ -399,6 +499,10 @@
                     body: JSON.stringify({ KullaniciID: user.KullaniciID, Kalemler })
                 });
                 sepet = [];
+                aktifIndirimOrani = 0;
+                aktifKuponKodu = "";
+                document.getElementById("kuponKoduInput").value = "";
+                document.getElementById("kuponDurumMesaji").textContent = "";
                 sepetiCiz();
                 bildirimGoster("Siparişiniz alındı. Stoklar güncellendi.", "success");
                 await urunleriYukle();

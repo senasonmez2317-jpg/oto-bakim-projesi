@@ -106,7 +106,7 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE Email = 'berkenasafciftci@gmail.com')
 BEGIN
     INSERT INTO dbo.Kullanicilar (AdSoyad, Telefon, Email, Sifre, Rol)
-    VALUES ('Berken Çiftci', '0505 970 64 23', 'berkenasafciftci@gmail.com', 'Asaf7321', 'Admin');
+    VALUES ('Berken Çiftci', '05059706423', 'berkenasafciftci@gmail.com', 'Asaf7321', 'Admin');
 END
 GO
 

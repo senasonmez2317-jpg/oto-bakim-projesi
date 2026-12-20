@@ -9,8 +9,8 @@ body {
     min-height: 100vh;
     position: relative;
     isolation: isolate;
-    background-color: #0a0a0c;
-    color: #f0f0f0;
+    background-color: #0a0a0a;
+    color: #f0f2ea;
     line-height: 1.6;
 }
 
@@ -21,11 +21,11 @@ body::before {
     pointer-events: none;
     content: "";
     background-image:
-        radial-gradient(ellipse at top left, rgba(220, 38, 38, 0.12), transparent 38%),
-        radial-gradient(ellipse at bottom right, rgba(220, 38, 38, 0.12), transparent 38%),
+        radial-gradient(ellipse at top left, rgba(191, 255, 0, 0.11), transparent 40%),
+        radial-gradient(ellipse at bottom right, rgba(191, 255, 0, 0.09), transparent 40%),
         linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        repeating-linear-gradient(135deg, transparent 0 3px, rgba(255, 255, 255, 0.012) 3px 4px, transparent 4px 7px);
+        repeating-linear-gradient(135deg, transparent 0 3px, rgba(191, 255, 0, 0.01) 3px 4px, transparent 4px 7px);
     background-size: auto, auto, 42px 42px, 42px 42px, auto;
 }
 
@@ -42,13 +42,13 @@ body::before {
 
 .toast {
     padding: 0.85rem 1rem;
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(191, 255, 0, 0.25);
     border-radius: 0.9rem;
-    background: rgba(24, 24, 29, 0.88);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    background: rgba(14, 15, 12, 0.94);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    color: #f0f0f0;
+    color: #f5f7f0;
     font-size: 0.9rem;
     line-height: 1.45;
     opacity: 0;
@@ -63,23 +63,23 @@ body::before {
 }
 
 .toast--success {
-    border-color: rgba(86, 190, 125, 0.35);
-    box-shadow: 0 10px 28px rgba(45, 145, 83, 0.12), 0 12px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(191, 255, 0, 0.65);
+    box-shadow: 0 10px 28px rgba(191, 255, 0, 0.14), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .toast--error {
-    border-color: rgba(239, 93, 100, 0.42);
-    box-shadow: 0 10px 28px rgba(190, 47, 55, 0.15), 0 12px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(239, 93, 100, 0.6);
+    box-shadow: 0 10px 28px rgba(190, 47, 55, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .toast--warning {
-    border-color: rgba(232, 179, 72, 0.38);
-    box-shadow: 0 10px 28px rgba(173, 125, 28, 0.12), 0 12px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(232, 179, 72, 0.55);
+    box-shadow: 0 10px 28px rgba(173, 125, 28, 0.18), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .toast--info {
-    border-color: rgba(248, 75, 88, 0.3);
-    box-shadow: 0 10px 28px rgba(220, 38, 38, 0.1), 0 12px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(191, 255, 0, 0.35);
+    box-shadow: 0 10px 28px rgba(191, 255, 0, 0.1), 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .is-loading {
@@ -104,9 +104,9 @@ nav {
     align-items: center;
     gap: 1.5rem;
     padding: 0.85rem 5%;
-    background: rgba(15, 15, 19, 0.76);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+    background: rgba(10, 10, 10, 0.9);
+    border-bottom: 1px solid rgba(191, 255, 0, 0.22);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
 }
@@ -116,7 +116,7 @@ nav .logo {
     font-size: 1.4rem;
     font-weight: 800;
     letter-spacing: 0.04em;
-    color: #e63946;
+    color: #bfff00;
     text-decoration: none;
 }
 
@@ -126,9 +126,9 @@ nav .links {
     justify-content: center;
     gap: 0.35rem;
     padding: 0.3rem;
-    border: 1px solid rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.025);
+    background: rgba(255, 255, 255, 0.04);
 }
 
 nav .links a {
@@ -139,7 +139,7 @@ nav .links a {
     padding: 0.45rem 0.95rem;
     border: 1px solid transparent;
     border-radius: 999px;
-    color: #b7b7c0;
+    color: #d4d4d8;
     text-decoration: none;
     font-weight: 500;
     white-space: nowrap;
@@ -147,15 +147,16 @@ nav .links a {
 }
 
 nav .links a:hover {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.06);
+    color: #bfff00;
+    background: rgba(191, 255, 0, 0.08);
 }
 
 nav .links a.active {
-    color: #fff;
-    background: rgba(220, 38, 38, 0.17);
-    border-color: rgba(248, 113, 113, 0.2);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 14px rgba(127, 29, 29, 0.14);
+    color: #0a0a0a;
+    background: #bfff00;
+    border-color: #bfff00;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(191, 255, 0, 0.24);
 }
 
 #nav-user {
@@ -169,7 +170,7 @@ nav .links a.active {
 }
 
 .nav-user-name {
-    color: #f5f5f7;
+    color: #ffffff;
     font-size: 0.92rem;
     font-weight: 600;
     white-space: nowrap;
@@ -187,10 +188,10 @@ nav .links a.active {
 .nav-avatar {
     width: 2.15rem;
     height: 2.15rem;
-    border: 1px solid rgba(248, 113, 113, 0.28);
+    border: 1px solid rgba(191, 255, 0, 0.45);
     border-radius: 50%;
-    background: linear-gradient(145deg, rgba(220, 38, 38, 0.24), rgba(255, 255, 255, 0.06));
-    color: #ffb4b8;
+    background: rgba(191, 255, 0, 0.14);
+    color: #bfff00;
 }
 
 .nav-avatar svg {
@@ -201,7 +202,7 @@ nav .links a.active {
 .nav-icon {
     width: 2rem;
     height: 2rem;
-    color: #b7b7c0;
+    color: #d4d4d8;
 }
 
 .nav-icon svg {
@@ -211,21 +212,22 @@ nav .links a.active {
 
 .nav-logout {
     padding: 0.48rem 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.055);
-    color: #f2f2f4;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4f4f5;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
 .nav-logout:hover {
-    border-color: rgba(248, 113, 113, 0.35);
-    background: rgba(220, 38, 38, 0.18);
+    border-color: #bfff00;
+    background: #bfff00;
+    color: #0a0a0a;
 }
 
 .nav-guest {
-    color: #b7b7c0;
+    color: #d4d4d8;
     font-size: 0.9rem;
 }
 
@@ -302,7 +304,7 @@ nav .links a.active {
 
 h1, h2, h3 {
     margin-bottom: 1rem;
-    color: #ffffff;
+    color: #bfff00;
 }
 
 /* Kart ve Grid Yapısı */
@@ -332,14 +334,15 @@ h1, h2, h3 {
 
 .catalog-heading h2 {
     margin: 0;
+    color: #bfff00;
 }
 
 .product-count {
     padding: 0.28rem 0.65rem;
-    border: 1px solid rgba(248, 113, 113, 0.2);
+    border: 1px solid rgba(191, 255, 0, 0.4);
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.12);
-    color: #ffb4b8;
+    background: rgba(191, 255, 0, 0.14);
+    color: #bfff00;
     font-size: 0.78rem;
     font-weight: 600;
     white-space: nowrap;
@@ -363,21 +366,21 @@ h1, h2, h3 {
     width: 100%;
     min-height: 3rem;
     padding: 0.75rem 1rem 0.75rem 2.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid #d1d5db;
     border-radius: 0.75rem;
-    background: rgba(20, 20, 24, 0.88);
-    color: #fff;
+    background: #ffffff;
+    color: #0a0a0a;
     font-size: 0.92rem;
 }
 
 .search-field input::placeholder {
-    color: #85858f;
+    color: #6b7280;
 }
 
 .search-field input:focus {
-    border-color: rgba(248, 113, 113, 0.55);
+    border-color: #bfff00;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    box-shadow: 0 0 0 3px rgba(191, 255, 0, 0.28);
 }
 
 .search-icon {
@@ -387,7 +390,7 @@ h1, h2, h3 {
     width: 1.15rem;
     height: 1.15rem;
     transform: translateY(-50%);
-    color: #aaaab4;
+    color: #4b5563;
     pointer-events: none;
 }
 
@@ -400,10 +403,10 @@ h1, h2, h3 {
     display: none;
     max-height: 260px;
     overflow-y: auto;
-    border: 1px solid #444;
+    border: 1px solid #e5e7eb;
     border-radius: 0.65rem;
-    background: #1b1b20;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .search-suggestions.is-visible {
@@ -416,39 +419,40 @@ h1, h2, h3 {
     justify-content: space-between;
     gap: 1rem;
     padding: 0.75rem 1rem;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid #f1f5f9;
     cursor: pointer;
     transition: background-color 0.15s ease;
 }
 
 .search-suggestion:hover {
-    background: #2c2c2c;
+    background: #f2fce2;
 }
 
 .search-suggestion.is-unavailable {
-    color: #999;
+    color: #9ca3af;
     cursor: not-allowed;
-    opacity: 0.55;
+    opacity: 0.6;
 }
 
 .search-suggestion-name {
-    color: #fff;
+    color: #0a0a0a;
+    font-weight: 600;
 }
 
 .search-suggestion-meta {
     display: block;
-    color: #aaa;
+    color: #6b7280;
 }
 
 .search-suggestion-price {
     flex: 0 0 auto;
-    color: #4ade80;
+    color: #3f6212;
     font-weight: 700;
 }
 
 .search-suggestion-empty {
     padding: 0.8rem 1rem;
-    color: #888;
+    color: #6b7280;
 }
 
 .filter-toggle {
@@ -459,16 +463,17 @@ h1, h2, h3 {
     gap: 0.5rem;
     min-height: 3rem;
     padding: 0.65rem 1rem;
-    border: 1px solid rgba(248, 113, 113, 0.22);
+    border: 1px solid rgba(191, 255, 0, 0.45);
     border-radius: 0.75rem;
-    background: rgba(220, 38, 38, 0.1);
-    color: #f3d9db;
+    background: #141414;
+    color: #bfff00;
     font-size: 0.9rem;
 }
 
 .filter-toggle:hover,
 .filter-toggle[aria-expanded="false"] {
-    background: rgba(220, 38, 38, 0.2);
+    background: #bfff00;
+    color: #0a0a0a;
 }
 
 .filter-toggle svg {
@@ -490,26 +495,27 @@ h1, h2, h3 {
     gap: 0.45rem;
     min-height: 2.45rem;
     padding: 0.48rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.045);
-    color: #c5c5ce;
+    background: rgba(255, 255, 255, 0.06);
+    color: #e4e4e7;
     font-size: 0.83rem;
     font-weight: 500;
     white-space: nowrap;
 }
 
 .category-chip:hover {
-    border-color: rgba(248, 113, 113, 0.3);
-    background: rgba(255, 255, 255, 0.08);
-    color: #fff;
+    border-color: #bfff00;
+    background: rgba(191, 255, 0, 0.12);
+    color: #bfff00;
 }
 
 .category-chip.active {
-    border-color: transparent;
-    background: linear-gradient(120deg, #c81e32, #ed444c);
-    color: #fff;
-    box-shadow: 0 5px 16px rgba(220, 38, 38, 0.2);
+    border-color: #bfff00;
+    background: #bfff00;
+    color: #0a0a0a;
+    font-weight: 700;
+    box-shadow: 0 5px 16px rgba(191, 255, 0, 0.24);
 }
 
 .category-chip svg {
@@ -520,14 +526,15 @@ h1, h2, h3 {
 .empty-products {
     grid-column: 1 / -1;
     padding: 1.5rem;
-    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border: 1px dashed rgba(191, 255, 0, 0.35);
     border-radius: 0.75rem;
-    color: #aaa;
+    background: #141414;
+    color: #e4e4e7;
     text-align: center;
 }
 
 .store-message--error {
-    border-color: rgba(239, 93, 100, 0.3);
+    border-color: rgba(239, 93, 100, 0.45);
     color: #ff9a9f;
 }
 
@@ -559,18 +566,26 @@ h1, h2, h3 {
     }
 }
 
+/* Beyaz Kartlar */
 .card {
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 1.5rem;
-    background: linear-gradient(145deg, rgba(38, 38, 44, 0.84), rgba(18, 18, 22, 0.9));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
-    border-color: rgba(248, 113, 113, 0.28);
+    border-color: #bfff00;
+    box-shadow: 0 14px 32px rgba(191, 255, 0, 0.14), 0 12px 28px rgba(0, 0, 0, 0.32);
+}
+
+.card h1,
+.card h2,
+.card h3 {
+    color: #3f6212;
 }
 
 /* Formlar ve Inputlar */
@@ -581,74 +596,86 @@ h1, h2, h3 {
 label {
     display: block;
     margin-bottom: 0.4rem;
-    color: #bbbbbb;
+    color: #d4d4d8;
     font-size: 0.9rem;
+}
+
+.card label {
+    color: #374151;
+    font-weight: 600;
 }
 
 input, select {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid #d1d5db;
     border-radius: 0.65rem;
-    background: rgba(18, 18, 22, 0.78);
-    color: #ffffff;
+    background: #f3f4f6;
+    color: #0a0a0a;
     font-size: 1rem;
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
+input::placeholder {
+    color: #6b7280;
+}
+
 input:focus, select:focus {
     outline: none;
-    border-color: rgba(248, 113, 113, 0.68);
-    background: rgba(20, 20, 24, 0.94);
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14), 0 0 18px rgba(220, 38, 38, 0.08);
+    border-color: #65a30d;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(191, 255, 0, 0.38);
 }
 
 /* Butonlar */
 button {
-    background-color: #e63946;
-    color: #ffffff;
+    background-color: #bfff00;
+    color: #0a0a0a;
     border: none;
     padding: 0.75rem 1.2rem;
     border-radius: 6px;
     font-size: 1rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: background-color 0.2s, transform 0.2s;
 }
 
 .btn-primary {
-    border: 1px solid rgba(255, 150, 158, 0.24);
+    border: 1px solid #a3e635;
     border-radius: 0.75rem;
-    background: linear-gradient(115deg, #c91f35, #ef444f);
-    box-shadow: 0 7px 18px rgba(220, 38, 38, 0.16);
+    background: #bfff00;
+    color: #0a0a0a;
+    box-shadow: 0 7px 18px rgba(191, 255, 0, 0.22);
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    background: linear-gradient(115deg, #d62940, #f0525c);
-    box-shadow: 0 10px 24px rgba(220, 38, 38, 0.26);
+    background: #d4ff4d;
+    box-shadow: 0 10px 24px rgba(191, 255, 0, 0.35);
 }
 
 button:hover {
-    background-color: #c92a37;
+    background-color: #d4ff4d;
 }
 
 button.secondary {
-    background-color: #2b2b2b;
+    background-color: #18181b;
+    color: #ffffff;
 }
 
 button.secondary:hover {
-    background-color: #3d3d3d;
+    background-color: #27272a;
 }
 
 [hidden] {
     display: none;
 }
 
+/* Hizmet ve Paket Kartları */
 .service-description {
     margin-bottom: 1rem;
-    color: #b6b6c0;
+    color: #4b5563;
     font-size: 0.92rem;
 }
 
@@ -656,19 +683,20 @@ button.secondary:hover {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    color: #aaaab4;
+    color: #374151;
     font-size: 0.84rem;
+    font-weight: 500;
 }
 
 .service-duration svg {
     width: 1rem;
     height: 1rem;
-    color: #ff858d;
+    color: #4d7c0f;
 }
 
 .package-description {
     margin: 0;
-    color: #b6b6c0;
+    color: #4b5563;
     font-size: 0.9rem;
 }
 
@@ -688,8 +716,8 @@ button.secondary:hover {
 
 .showcase-card:hover {
     transform: translateY(-5px);
-    border-color: rgba(248, 75, 88, 0.55);
-    box-shadow: 0 16px 34px rgba(220, 38, 38, 0.16), 0 0 0 1px rgba(220, 38, 38, 0.07);
+    border-color: #bfff00;
+    box-shadow: 0 16px 34px rgba(191, 255, 0, 0.18), 0 0 0 1px rgba(191, 255, 0, 0.4);
 }
 
 .showcase-card-content {
@@ -702,11 +730,11 @@ button.secondary:hover {
     height: 3rem;
     place-items: center;
     margin-bottom: 1.1rem;
-    border: 1px solid rgba(248, 113, 113, 0.22);
+    border: 1px solid #bfff00;
     border-radius: 0.9rem;
-    background: linear-gradient(145deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.06));
-    box-shadow: 0 8px 22px rgba(220, 38, 38, 0.09);
-    color: #ff858d;
+    background: #0a0a0a;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    color: #bfff00;
 }
 
 .service-icon-badge svg {
@@ -717,9 +745,9 @@ button.secondary:hover {
 .service-price,
 .package-price {
     margin-top: 1rem;
-    color: #fff;
+    color: #4d7c0f;
     font-size: 1.65rem;
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: -0.025em;
 }
 
@@ -727,10 +755,10 @@ button.secondary:hover {
     display: inline-flex;
     margin-bottom: 1rem;
     padding: 0.35rem 0.65rem;
-    border: 1px solid rgba(248, 113, 113, 0.22);
+    border: 1px solid #bfff00;
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.12);
-    color: #ffb4b8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.7rem;
     font-weight: 750;
     letter-spacing: 0.08em;
@@ -744,8 +772,8 @@ button.secondary:hover {
     justify-content: center;
     margin-top: 1.35rem;
     padding: 0.75rem 1rem;
-    color: #fff;
-    font-weight: 650;
+    color: #0a0a0a;
+    font-weight: 700;
     text-decoration: none;
 }
 
@@ -756,6 +784,7 @@ button.secondary:hover {
     }
 }
 
+/* Randevu Sayfası */
 .appointment-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
@@ -771,6 +800,7 @@ button.secondary:hover {
 .appointment-form h2,
 .appointment-summary h2 {
     margin-bottom: 1.35rem;
+    color: #3f6212;
 }
 
 .appointment-form .form-group:last-of-type {
@@ -785,8 +815,9 @@ button.secondary:hover {
 .appointment-picker .form-label {
     display: block;
     margin-bottom: 0.55rem;
-    color: #bbbbbb;
+    color: #374151;
     font-size: 0.9rem;
+    font-weight: 600;
 }
 
 .appointment-days {
@@ -795,7 +826,7 @@ button.secondary:hover {
     min-width: 0;
     overflow-x: auto;
     padding: 0.2rem 0.1rem 0.65rem;
-    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    scrollbar-color: #cbd5e1 transparent;
     scrollbar-width: thin;
 }
 
@@ -809,61 +840,66 @@ button.secondary:hover {
     justify-content: center;
     gap: 0.12rem;
     padding: 0.45rem 0.35rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid #d1d5db;
     border-radius: 0.8rem;
-    background: rgba(255, 255, 255, 0.035);
-    color: #d7d7de;
+    background: #f8fafc;
+    color: #111827;
     cursor: pointer;
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .appointment-day:hover:not(:disabled) {
-    border-color: rgba(255, 75, 85, 0.55);
-    background: rgba(220, 38, 38, 0.08);
+    border-color: #65a30d;
+    background: #f2fce2;
 }
 
-.appointment-day--selected {
-    border-color: #ef4444;
-    background: rgba(220, 38, 38, 0.15);
-    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.13), 0 0 18px rgba(220, 38, 38, 0.16);
-    color: #fff;
+.appointment-day--selected,
+.appointment-day--selected:hover:not(:disabled) {
+    border-color: #bfff00;
+    background: #0a0a0a;
+    box-shadow: 0 0 0 2px rgba(191, 255, 0, 0.45);
+    color: #bfff00;
 }
 
 .appointment-day-name,
 .appointment-day-month {
-    color: #a9a9b3;
+    color: #6b7280;
     font-size: 0.7rem;
     text-transform: capitalize;
 }
 
 .appointment-day-number {
-    color: #f5f5f7;
+    color: #0a0a0a;
     font-size: 1.15rem;
     line-height: 1.2;
 }
 
+.appointment-day--selected .appointment-day-number {
+    color: #bfff00;
+}
+
 .appointment-day--selected .appointment-day-name,
 .appointment-day--selected .appointment-day-month {
-    color: #ffc1c4;
+    color: #e4e4e7;
 }
 
 .appointment-day--closed {
-    border-color: rgba(255, 255, 255, 0.06);
-    background: rgba(255, 255, 255, 0.02);
-    color: #696973;
+    border-color: #e5e7eb;
+    background: #f3f4f6;
+    color: #9ca3af;
     cursor: not-allowed;
-    opacity: 0.58;
+    opacity: 0.65;
     text-decoration: line-through;
 }
 
 .appointment-day--closed .appointment-day-number,
 .appointment-day--closed .appointment-day-name,
 .appointment-day--closed .appointment-day-month {
-    color: #777780;
+    color: #9ca3af;
 }
 
 .appointment-day-closed-label {
-    color: #888891;
+    color: #6b7280;
     font-size: 0.62rem;
     line-height: 1;
     text-decoration: none;
@@ -888,10 +924,10 @@ button.secondary:hover {
     justify-content: center;
     gap: 0.25rem;
     padding: 0.45rem 0.35rem;
-    border: 1px solid rgba(100, 210, 140, 0.24);
+    border: 1px solid #bbf7d0;
     border-radius: 0.65rem;
-    background: rgba(30, 120, 70, 0.1);
-    color: #d9f4e3;
+    background: #f0fdf4;
+    color: #166534;
     font-size: 0.84rem;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -900,28 +936,29 @@ button.secondary:hover {
 
 .appointment-time:hover:not(:disabled) {
     transform: translateY(-1px);
-    border-color: rgba(100, 210, 140, 0.55);
-    background: rgba(30, 120, 70, 0.2);
+    border-color: #65a30d;
+    background: #dcfce7;
 }
 
-.appointment-time--selected {
-    border-color: #ff626b;
-    background: linear-gradient(135deg, #ef4444, #b91c1c);
-    box-shadow: 0 5px 16px rgba(220, 38, 38, 0.24);
-    color: #fff;
+.appointment-time--selected,
+.appointment-time--selected:hover:not(:disabled) {
+    border-color: #bfff00;
+    background: #0a0a0a;
+    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.2);
+    color: #bfff00;
 }
 
 .appointment-time--booked,
 .appointment-time--past {
-    border-color: rgba(255, 255, 255, 0.06);
-    background: rgba(255, 255, 255, 0.035);
-    color: #74747e;
+    border-color: #e5e7eb;
+    background: #f3f4f6;
+    color: #9ca3af;
     cursor: not-allowed;
-    opacity: 0.72;
+    opacity: 0.8;
 }
 
 .appointment-time-badge {
-    color: #ff777f;
+    color: #dc2626;
     font-size: 0.6rem;
     font-weight: 700;
     line-height: 1.1;
@@ -929,7 +966,7 @@ button.secondary:hover {
 }
 
 .appointment-time--past .appointment-time-badge {
-    color: #8a8a94;
+    color: #6b7280;
 }
 
 .appointment-legend {
@@ -943,29 +980,28 @@ button.secondary:hover {
     display: inline-flex;
     align-items: center;
     gap: 0.38rem;
-    color: #a8a8b1;
+    color: #4b5563;
     font-size: 0.72rem;
 }
 
 .legend-dot {
-    width: 0.48rem;
-    height: 0.48rem;
+    width: 0.52rem;
+    height: 0.52rem;
     flex: 0 0 auto;
     border-radius: 50%;
 }
 
 .legend-dot--available {
-    background: #55c987;
-    box-shadow: 0 0 8px rgba(85, 201, 135, 0.35);
+    background: #22c55e;
 }
 
 .legend-dot--selected {
-    background: #ef4444;
-    box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    background: #bfff00;
+    border: 1px solid #0a0a0a;
 }
 
 .legend-dot--unavailable {
-    background: #777780;
+    background: #9ca3af;
 }
 
 .appointment-summary {
@@ -980,9 +1016,9 @@ button.secondary:hover {
     gap: 0.8rem;
     margin-bottom: 1.1rem;
     padding: 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 0.9rem;
-    background: rgba(15, 15, 19, 0.55);
+    background: #f8fafc;
 }
 
 .summary-vehicle-icon {
@@ -992,8 +1028,8 @@ button.secondary:hover {
     flex: 0 0 auto;
     place-items: center;
     border-radius: 0.75rem;
-    background: rgba(220, 38, 38, 0.12);
-    color: #ff777f;
+    background: #0a0a0a;
+    color: #bfff00;
 }
 
 .summary-vehicle-icon svg {
@@ -1011,10 +1047,10 @@ button.secondary:hover {
 
 .summary-plate {
     padding: 0.28rem 0.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid #0a0a0a;
     border-radius: 0.4rem;
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
+    background: #0a0a0a;
+    color: #ffffff;
     font-size: 0.8rem;
     letter-spacing: 0.025em;
 }
@@ -1022,7 +1058,7 @@ button.secondary:hover {
 .summary-vehicle-model {
     overflow: hidden;
     max-width: 100%;
-    color: #b7b7c0;
+    color: #4b5563;
     font-size: 0.86rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1033,18 +1069,18 @@ button.secondary:hover {
     flex-direction: column;
     gap: 0.3rem;
     padding: 0.8rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .summary-detail > span,
 .summary-total > span {
-    color: #a5a5af;
+    color: #6b7280;
     font-size: 0.82rem;
 }
 
 .summary-detail strong {
     overflow-wrap: anywhere;
-    color: #f1f1f4;
+    color: #0a0a0a;
     font-size: 0.94rem;
 }
 
@@ -1061,9 +1097,9 @@ button.secondary:hover {
 }
 
 .summary-total strong {
-    color: #fff;
+    color: #4d7c0f;
     font-size: 1.5rem;
-    font-weight: 750;
+    font-weight: 800;
     white-space: nowrap;
 }
 
@@ -1072,7 +1108,7 @@ button.secondary:hover {
     align-items: center;
     gap: 0.45rem;
     margin: 1rem 0 0;
-    color: #a8d9b8;
+    color: #166534;
     font-size: 0.78rem;
 }
 
@@ -1080,7 +1116,7 @@ button.secondary:hover {
     width: 1rem;
     height: 1rem;
     flex: 0 0 auto;
-    color: #5fd18d;
+    color: #16a34a;
 }
 
 .appointment-login-notice {
@@ -1091,9 +1127,10 @@ button.secondary:hover {
 
 .appointment-login-description {
     margin-bottom: 1rem;
-    color: #aaa;
+    color: #4b5563;
 }
 
+/* Randevu Tablosu */
 .appointments-section {
     min-width: 0;
 }
@@ -1101,12 +1138,10 @@ button.secondary:hover {
 .appointments-table-wrapper {
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
-    background: rgba(20, 20, 24, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 .appointments-table-wrapper table {
@@ -1120,20 +1155,20 @@ button.secondary:hover {
 .appointments-table th,
 .appointments-table td {
     padding: 0.9rem 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .appointments-table th {
-    background: rgba(255, 255, 255, 0.025);
-    color: #bfc0c8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.76rem;
-    font-weight: 650;
+    font-weight: 700;
     letter-spacing: 0.045em;
     text-transform: uppercase;
 }
 
 .appointments-table td {
-    color: #d7d7de;
+    color: #1f2937;
     font-size: 0.88rem;
 }
 
@@ -1142,7 +1177,7 @@ button.secondary:hover {
 }
 
 .appointments-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.035);
+    background: #f8fce9;
 }
 
 .appointments-table tbody tr:last-child td {
@@ -1151,7 +1186,7 @@ button.secondary:hover {
 
 .appointments-table .table-state {
     padding: 1.5rem;
-    color: #a8a8b1;
+    color: #6b7280;
     text-align: center;
     white-space: normal;
 }
@@ -1160,10 +1195,10 @@ button.secondary:hover {
     display: inline-flex;
     align-items: center;
     padding: 0.32rem 0.58rem;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid #0a0a0a;
     border-radius: 0.45rem;
-    background: rgba(0, 0, 0, 0.35);
-    color: #fff;
+    background: #0a0a0a;
+    color: #ffffff;
     font-size: 0.8rem;
     font-weight: 750;
     letter-spacing: 0.035em;
@@ -1184,41 +1219,42 @@ button.secondary:hover {
 }
 
 .status-badge--confirmed {
-    border-color: rgba(86, 190, 125, 0.24);
-    background: rgba(45, 145, 83, 0.16);
-    color: #9de0b4;
+    border-color: #bbf7d0;
+    background: #dcfce7;
+    color: #166534;
 }
 
 .status-badge--pending {
-    border-color: rgba(232, 179, 72, 0.25);
-    background: rgba(173, 125, 28, 0.16);
-    color: #f0cd78;
+    border-color: #fde68a;
+    background: #fef3c7;
+    color: #92400e;
 }
 
 .status-badge--cancelled {
-    border-color: rgba(239, 93, 100, 0.25);
-    background: rgba(190, 47, 55, 0.16);
-    color: #ff9a9f;
+    border-color: #fecaca;
+    background: #fee2e2;
+    color: #991b1b;
 }
 
 .status-badge--overdue {
-    border-color: rgba(239, 93, 100, 0.32);
-    background: rgba(190, 47, 55, 0.2);
-    color: #ff9a9f;
+    border-color: #fca5a5;
+    background: #fee2e2;
+    color: #991b1b;
 }
 
 .status-badge--in-progress {
-    border-color: rgba(96, 165, 250, 0.24);
-    background: rgba(59, 130, 246, 0.14);
-    color: #a9ccff;
+    border-color: #bfdbfe;
+    background: #dbeafe;
+    color: #1e40af;
 }
 
 .status-badge--neutral {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.06);
-    color: #d2d2da;
+    border-color: #e5e7eb;
+    background: #f3f4f6;
+    color: #374151;
 }
 
+/* Yönetim Paneli */
 .admin-kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1235,32 +1271,32 @@ button.secondary:hover {
     flex-direction: column;
     justify-content: space-between;
     gap: 0.8rem;
-    border-color: rgba(255, 255, 255, 0.08);
-    background: rgba(24, 24, 29, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    border-color: #e5e7eb;
+    background: #ffffff;
 }
 
 .admin-kpi-label {
-    color: #aaaab4;
+    color: #4b5563;
     font-size: 0.83rem;
+    font-weight: 600;
 }
 
 .admin-kpi-value {
-    color: #fff;
+    color: #3f6212;
     font-size: clamp(1.7rem, 3vw, 2.2rem);
-    font-weight: 750;
+    font-weight: 800;
     line-height: 1;
     font-variant-numeric: tabular-nums;
 }
 
 .admin-note {
     margin-bottom: 1rem;
-    color: #aaa;
+    color: #d4d4d8;
 }
 
 .admin-section-title {
     margin-top: 3rem;
+    color: #bfff00;
 }
 
 .admin-stock-heading {
@@ -1278,20 +1314,19 @@ button.secondary:hover {
     width: min(100%, 22rem);
     margin-top: 3rem;
     padding: 0.68rem 0.85rem;
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(18, 18, 22, 0.72);
+    border-color: #d1d5db;
+    background: #ffffff;
+    color: #0a0a0a;
     font-size: 0.88rem;
 }
 
 .admin-table-wrapper {
     max-width: 100%;
     overflow-x: auto;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
-    background: rgba(20, 20, 24, 0.72);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    background: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
 }
 
 .admin-table {
@@ -1333,34 +1368,34 @@ button.secondary:hover {
 }
 
 .stock-badge--low {
-    border-color: rgba(232, 179, 72, 0.3);
-    background: rgba(173, 125, 28, 0.18);
-    color: #f0cd78;
+    border-color: #fde68a;
+    background: #fef3c7;
+    color: #92400e;
 }
 
 .stock-badge--normal {
-    border-color: rgba(86, 190, 125, 0.25);
-    background: rgba(45, 145, 83, 0.15);
-    color: #9de0b4;
+    border-color: #bbf7d0;
+    background: #dcfce7;
+    color: #166534;
 }
 
 .admin-table th,
 .admin-table td {
     padding: 0.85rem 0.9rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .admin-table th {
-    background: rgba(255, 255, 255, 0.025);
-    color: #bfc0c8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.75rem;
-    font-weight: 650;
+    font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
 .admin-table td {
-    color: #d7d7de;
+    color: #1f2937;
     font-size: 0.86rem;
 }
 
@@ -1369,7 +1404,7 @@ button.secondary:hover {
 }
 
 .admin-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.035);
+    background: #f8fce9;
 }
 
 .admin-table tbody tr:last-child td {
@@ -1378,13 +1413,13 @@ button.secondary:hover {
 
 .admin-table .table-state {
     padding: 1.5rem;
-    color: #a8a8b1;
+    color: #6b7280;
     text-align: center;
     white-space: normal;
 }
 
 .admin-table .table-state--error {
-    color: #ff9a9f;
+    color: #b91c1c;
 }
 
 .admin-nowrap {
@@ -1394,7 +1429,7 @@ button.secondary:hover {
 .admin-subtext {
     display: inline-block;
     margin-top: 0.2rem;
-    color: #9999a3;
+    color: #6b7280;
     font-size: 0.75rem;
     white-space: nowrap;
 }
@@ -1459,6 +1494,7 @@ button.secondary:hover {
     }
 }
 
+/* Kayıtlı Araçlar */
 .vehicle-list {
     display: grid;
     gap: 0.7rem;
@@ -1471,30 +1507,30 @@ button.secondary:hover {
     gap: 0.8rem;
     min-width: 0;
     padding: 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 0.9rem;
-    background: rgba(15, 15, 19, 0.58);
+    background: #f8fafc;
     transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .vehicle-item:hover {
-    border-color: rgba(248, 75, 88, 0.48);
-    background: rgba(30, 20, 23, 0.76);
-    box-shadow: 0 0 18px rgba(220, 38, 38, 0.09);
+    border-color: #84cc16;
+    background: #f2fce2;
+    box-shadow: 0 4px 14px rgba(132, 204, 22, 0.14);
 }
 
 .vehicle-icon {
     width: 1.6rem;
     height: 1.6rem;
-    color: #ff777f;
+    color: #3f6212;
 }
 
 .vehicle-plate {
     padding: 0.38rem 0.55rem;
-    border: 1px solid rgba(255, 255, 255, 0.13);
+    border: 1px solid #0a0a0a;
     border-radius: 0.45rem;
-    background: rgba(255, 255, 255, 0.07);
-    color: #fff;
+    background: #0a0a0a;
+    color: #ffffff;
     font-size: 0.82rem;
     font-weight: 750;
     letter-spacing: 0.025em;
@@ -1503,28 +1539,30 @@ button.secondary:hover {
 
 .vehicle-meta {
     min-width: 0;
-    color: #d0d0d6;
+    color: #1f2937;
     font-size: 0.9rem;
+    font-weight: 500;
     overflow-wrap: anywhere;
 }
 
 .vehicle-badge {
     padding: 0.32rem 0.58rem;
-    border: 1px solid rgba(248, 113, 113, 0.2);
+    border: 1px solid #bfff00;
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.1);
-    color: #ffb4b8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.74rem;
-    font-weight: 650;
+    font-weight: 700;
     white-space: nowrap;
 }
 
 .empty-state {
     margin: 0;
     padding: 1rem;
-    border: 1px dashed rgba(255, 255, 255, 0.13);
+    border: 1px dashed #cbd5e1;
     border-radius: 0.75rem;
-    color: #9999a3;
+    background: #f9fafb;
+    color: #6b7280;
     font-size: 0.9rem;
     text-align: center;
 }
@@ -1536,12 +1574,12 @@ button.secondary:hover {
 }
 
 .data-state strong {
-    color: #d7d7de;
+    color: #111827;
 }
 
 .data-state--error {
-    border-color: rgba(239, 93, 100, 0.3);
-    color: #ff9a9f;
+    border-color: #fca5a5;
+    color: #b91c1c;
 }
 
 @media (max-width: 520px) {
@@ -1567,11 +1605,12 @@ button.secondary:hover {
     }
 }
 
-/* Tablolar (Admin ve Randevu Listesi) */
+/* Genel Tablolar */
 table {
     width: 100%;
     border-collapse: collapse;
-    background-color: #181818;
+    background-color: #ffffff;
+    color: #1f2937;
     border-radius: 8px;
     overflow: hidden;
     margin-top: 1rem;
@@ -1580,12 +1619,12 @@ table {
 th, td {
     padding: 0.9rem;
     text-align: left;
-    border-bottom: 1px solid #2b2b2b;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 th {
-    background-color: #222222;
-    color: #e63946;
+    background-color: #0a0a0a;
+    color: #bfff00;
 }
 
 .badge {
@@ -1593,9 +1632,11 @@ th {
     border-radius: 4px;
     font-size: 0.85rem;
     font-weight: bold;
-    background-color: #2c3e50;
+    background-color: #0a0a0a;
+    color: #bfff00;
 }
 
+/* Ürün Listesi & Ürün Kartları */
 #urun-listesi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: 1fr;
@@ -1614,18 +1655,18 @@ th {
     height: 100%;
     padding: 1.25rem;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
-    background: linear-gradient(145deg, rgba(38, 38, 44, 0.84), rgba(18, 18, 22, 0.9));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
     transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .product-card:hover {
     transform: translateY(-5px);
-    border-color: rgba(248, 75, 88, 0.58);
-    box-shadow: 0 16px 34px rgba(220, 38, 38, 0.18), 0 0 0 1px rgba(220, 38, 38, 0.08);
+    border-color: #bfff00;
+    box-shadow: 0 16px 34px rgba(191, 255, 0, 0.2), 0 0 0 1px rgba(191, 255, 0, 0.45);
 }
 
 .product-art {
@@ -1634,9 +1675,9 @@ th {
     right: -10px;
     bottom: 0;
     z-index: 0;
-    width: 65%;
+    width: 60%;
     overflow: hidden;
-    color: rgba(255, 255, 255, 0.7);
+    color: #4d7c0f;
     pointer-events: none;
 }
 
@@ -1644,8 +1685,8 @@ th {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(to right, rgba(20, 20, 24, 0.98) 10%, rgba(20, 20, 24, 0.5) 55%, transparent 100%),
-        linear-gradient(to top, rgba(20, 20, 24, 0.82), transparent 42%);
+        linear-gradient(to right, rgba(255, 255, 255, 0.98) 18%, rgba(255, 255, 255, 0.65) 56%, rgba(255, 255, 255, 0.1) 100%),
+        linear-gradient(to top, rgba(255, 255, 255, 0.88), transparent 42%);
     content: "";
 }
 
@@ -1657,8 +1698,8 @@ th {
     height: 100%;
     object-fit: contain;
     object-position: center;
-    opacity: 0.76;
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    opacity: 0.88;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.18));
     transition: transform 0.35s ease;
 }
 
@@ -1673,23 +1714,23 @@ th {
     width: 112px;
     height: 112px;
     color: inherit;
-    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.12));
 }
 
 .product-art-chemicals,
 .product-art-washing {
-    color: rgba(248, 177, 127, 0.82);
+    color: rgba(77, 124, 15, 0.85);
 }
 
 .product-art-interior,
 .product-art-exterior,
 .product-art-parts {
-    color: rgba(255, 145, 153, 0.78);
+    color: rgba(24, 24, 27, 0.72);
 }
 
 .product-art-equipment,
 .product-art-safety {
-    color: rgba(255, 213, 125, 0.82);
+    color: rgba(101, 163, 13, 0.85);
 }
 
 .product-card-info,
@@ -1707,12 +1748,12 @@ th {
     max-width: 75%;
     padding: 0.35rem 0.65rem;
     overflow: hidden;
-    border: 1px solid rgba(248, 113, 113, 0.24);
+    border: 1px solid #bfff00;
     border-radius: 999px;
-    background: rgba(25, 16, 19, 0.78);
-    color: #ffb4b8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.74rem;
-    font-weight: 650;
+    font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1724,7 +1765,9 @@ th {
     margin: 0.85rem 0 0.5rem;
     overflow: hidden;
     overflow-wrap: anywhere;
+    color: #3f6212;
     font-size: 1.08rem;
+    font-weight: 700;
     line-height: 1.4;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -1734,7 +1777,7 @@ th {
     display: flex;
     align-items: center;
     gap: 0.32rem;
-    color: #ffd166;
+    color: #b45309;
     font-size: 0.84rem;
     font-weight: 700;
 }
@@ -1746,7 +1789,7 @@ th {
 }
 
 .product-review-count {
-    color: #a6a6b0;
+    color: #6b7280;
     font-weight: 500;
 }
 
@@ -1756,20 +1799,20 @@ th {
 
 .product-price {
     margin: 0 0 0.2rem;
-    color: #fff;
+    color: #4d7c0f;
     font-size: 1.55rem;
-    font-weight: 750;
+    font-weight: 800;
     letter-spacing: -0.02em;
 }
 
 .product-stock {
     margin-bottom: 1rem;
-    color: #b6b6c0;
+    color: #4b5563;
     font-size: 0.84rem;
 }
 
 .product-stock strong {
-    color: #f3f3f5;
+    color: #111827;
 }
 
 .product-add {
@@ -1779,26 +1822,27 @@ th {
     align-items: center;
     justify-content: center;
     gap: 0.55rem;
-    border: 1px solid rgba(255, 150, 158, 0.24);
+    border: 1px solid #a3e635;
     border-radius: 0.75rem;
-    background: linear-gradient(115deg, #c91f35, #ef444f);
-    box-shadow: 0 7px 18px rgba(220, 38, 38, 0.16);
-    color: #fff;
+    background: #bfff00;
+    box-shadow: 0 7px 18px rgba(191, 255, 0, 0.24);
+    color: #0a0a0a;
     font-size: 0.9rem;
-    transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    font-weight: 700;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .product-add:hover:not(:disabled) {
     transform: translateY(-1px);
-    background: linear-gradient(115deg, #d62940, #f0525c);
-    box-shadow: 0 9px 22px rgba(220, 38, 38, 0.26);
+    background: #d4ff4d;
+    box-shadow: 0 9px 22px rgba(191, 255, 0, 0.36);
 }
 
 .product-add:disabled {
-    border-color: rgba(255, 255, 255, 0.08);
-    background: #38383e;
+    border-color: #d1d5db;
+    background: #e5e7eb;
     box-shadow: none;
-    color: #aaa;
+    color: #6b7280;
     cursor: not-allowed;
 }
 
@@ -1822,16 +1866,17 @@ th {
     }
 }
 
+/* Sepetim Paneli */
 .cart-panel {
     position: sticky;
     top: 90px;
     align-self: start;
     min-width: 0;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid #e5e7eb;
     border-radius: 16px;
-    background: linear-gradient(145deg, rgba(38, 38, 44, 0.84), rgba(18, 18, 22, 0.9));
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
 }
 
 .cart-heading {
@@ -1844,15 +1889,17 @@ th {
 
 .cart-heading h2 {
     margin: 0;
+    color: #3f6212;
 }
 
 .cart-count {
     padding: 0.28rem 0.6rem;
-    border: 1px solid rgba(248, 113, 113, 0.2);
+    border: 1px solid #bfff00;
     border-radius: 999px;
-    background: rgba(220, 38, 38, 0.12);
-    color: #ffb4b8;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 0.78rem;
+    font-weight: 700;
     white-space: nowrap;
 }
 
@@ -1869,27 +1916,27 @@ th {
     height: 5.2rem;
     place-items: center;
     margin: 0.2rem auto 1rem;
-    border: 1px solid rgba(248, 113, 113, 0.18);
+    border: 2px solid #bfff00;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.035) 68%);
-    box-shadow: 0 0 32px rgba(220, 38, 38, 0.14);
-    color: #ff707a;
+    background: #0a0a0a;
+    box-shadow: 0 0 28px rgba(191, 255, 0, 0.24);
+    color: #bfff00;
 }
 
 .cart-empty-icon svg {
     width: 2.8rem;
     height: 2.8rem;
-    filter: drop-shadow(0 0 10px rgba(239, 68, 79, 0.45));
 }
 
 .cart-empty h3 {
     margin: 0 0 0.35rem;
+    color: #3f6212;
     font-size: 1.1rem;
 }
 
 .cart-empty-description {
     margin-bottom: 1.25rem;
-    color: #aaaab4;
+    color: #4b5563;
     font-size: 0.88rem;
 }
 
@@ -1900,10 +1947,10 @@ th {
     gap: 0.8rem;
     margin-bottom: 0.8rem;
     padding: 0.85rem;
-    border: 1px solid rgba(255, 255, 255, 0.09);
+    border: 1px solid #e5e7eb;
     border-radius: 0.85rem;
-    background: rgba(255, 255, 255, 0.035);
-    color: #e8e8ed;
+    background: #f8fafc;
+    color: #111827;
     font-size: 0.84rem;
     font-weight: 600;
     text-align: left;
@@ -1916,8 +1963,8 @@ th {
     flex: 0 0 auto;
     place-items: center;
     border-radius: 0.65rem;
-    background: rgba(220, 38, 38, 0.12);
-    color: #ff777f;
+    background: #0a0a0a;
+    color: #bfff00;
 }
 
 .cart-promo-icon svg {
@@ -1932,15 +1979,15 @@ th {
     align-items: flex-start;
     gap: 0.25rem;
     padding: 0.9rem;
-    border: 1px solid rgba(248, 75, 88, 0.28);
+    border: 1px solid #bfff00;
     border-radius: 0.85rem;
-    background: linear-gradient(115deg, rgba(153, 27, 45, 0.28), rgba(220, 38, 38, 0.08));
-    color: #fff;
+    background: #0a0a0a;
+    color: #ffffff;
     text-align: left;
 }
 
 .cart-campaign-label {
-    color: #ff9aa1;
+    color: #bfff00;
     font-size: 0.67rem;
     font-weight: 750;
     letter-spacing: 0.12em;
@@ -1948,6 +1995,7 @@ th {
 
 .cart-campaign strong {
     font-size: 0.92rem;
+    color: #ffffff;
 }
 
 .cart-items {
@@ -1964,8 +2012,8 @@ th {
     justify-content: space-between;
     gap: 0.75rem;
     padding: 0.75rem 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    color: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
 }
 
 .cart-item-details {
@@ -1977,11 +2025,12 @@ th {
 
 .cart-item-details strong {
     overflow-wrap: anywhere;
+    color: #3f6212;
     font-size: 0.9rem;
 }
 
 .cart-item-details small {
-    color: #aaaab4;
+    color: #6b7280;
     font-size: 0.8rem;
 }
 
@@ -1991,8 +2040,15 @@ th {
     flex: 0 0 auto;
     padding: 0;
     border-radius: 50%;
+    background: #0a0a0a;
+    color: #bfff00;
     font-size: 1.15rem;
     line-height: 1;
+}
+
+.cart-remove:hover {
+    background: #dc2626;
+    color: #ffffff;
 }
 
 .cart-summary {
@@ -2001,15 +2057,23 @@ th {
 
 .cart-total {
     margin-bottom: 0.8rem;
-    color: #fff;
+    color: #3f6212;
     font-size: 1.2rem;
-    font-weight: 750;
+    font-weight: 800;
 }
 
 .cart-checkout {
     width: 100%;
+    border: 1px solid #a3e635;
     border-radius: 0.75rem;
-    background: linear-gradient(115deg, #c91f35, #ef444f);
+    background: #bfff00;
+    color: #0a0a0a;
+    font-weight: 700;
+}
+
+.cart-checkout:hover {
+    background: #d4ff4d;
+    color: #0a0a0a;
 }
 
 @media (max-width: 860px) {
@@ -2029,4 +2093,60 @@ th {
         width: 4.5rem;
         height: 4.5rem;
     }
+}
+
+/* Üst Duyuru Şeridi ve Kupon Alanı (senaberken - %17) */
+.promo-banner {
+    background-color: #bfff00;
+    color: #0a0a0a;
+    text-align: center;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.promo-banner strong {
+    font-weight: 800;
+}
+
+.kupon-alani {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0.35rem;
+}
+
+.kupon-alani input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.88rem;
+}
+
+.kupon-alani button {
+    flex: 0 0 auto;
+    padding: 0.6rem 0.95rem;
+    font-size: 0.88rem;
+}
+
+#kuponDurumMesaji {
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 0.25rem 0 0.75rem;
+}
+
+#sepetOzetDetay {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.75rem 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e5e7eb;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+#indirimSatiri {
+    color: #3f6212;
+    font-weight: 700;
 }

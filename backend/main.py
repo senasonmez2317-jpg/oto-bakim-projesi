@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import Optional, List
@@ -12,6 +12,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def cache_kapat(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.endswith((".html", ".css", ".js")):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate"
+    return response
 
 def get_db_connection():
     conn_str = (
@@ -77,11 +84,12 @@ def kayit_ol(veri: KayitModel):
 
 @app.post("/api/giris")
 def giris_yap(veri: GirisModel):
+    temiz_tel = "".join(veri.Telefon.split())
     conn = get_db_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "SELECT KullaniciID, AdSoyad, Telefon, Email, Rol FROM Kullanicilar WHERE Telefon = ? AND Sifre = ?",
-        (veri.Telefon, veri.Sifre)
+        "SELECT KullaniciID, AdSoyad, Telefon, Email, Rol FROM Kullanicilar WHERE REPLACE(Telefon, ' ', '') = ? AND Sifre = ?",
+        (temiz_tel, veri.Sifre)
     )
     user = cursor.fetchone()
     conn.close()
