@@ -2150,3 +2150,55 @@ th {
     color: #3f6212;
     font-weight: 700;
 }
+/* Ürün kartı görsellerini sağ tarafta net göster */
+.product-card {
+    position: relative !important;
+    overflow: hidden !important;
+}
+
+.product-card .product-art {
+    position: absolute !important;
+    top: 12px !important;
+    right: 12px !important;
+    bottom: 64px !important;
+    left: auto !important;
+    width: 44% !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: #f4f4f5 !important;
+    opacity: 1 !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Eski beyaz perde / gradient overlay'i kaldır */
+.product-card .product-art::before,
+.product-card .product-art::after {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+}
+
+/* Görseli netleştir */
+.product-card .product-art-image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    opacity: 1 !important;
+    mix-blend-mode: normal !important;
+    filter: saturate(0.35) contrast(1.08) brightness(1.02) !important;
+}
+
+/* Yazıları görselin üstünde tut ve solda temiz alan bırak */
+.product-card .product-card-info,
+.product-card .product-purchase {
+    position: relative !important;
+    z-index: 1 !important;
+    max-width: 54% !important;
+}
+
+/* Sepete Ekle butonu tam genişlik kalsın */
+.product-card .product-add {
+    max-width: 100% !important;
+}
