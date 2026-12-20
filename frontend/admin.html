@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Yönetim Paneli</title>
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
     <nav>
@@ -18,7 +18,7 @@
         <div id="nav-user"></div>
     </nav>
 
-    <div class="container">
+    <div class="container" id="admin-content" hidden>
         <section class="admin-kpi-grid" aria-label="Yönetim özeti">
             <article class="card admin-kpi-card">
                 <span class="admin-kpi-label">Toplam Randevu</span>
@@ -81,104 +81,219 @@
         </div>
     </div>
 
-    <script src="app.js?v=14"></script>
+    <script src="app.js?v=15"></script>
     <script>
-        const adminDurumEtiketleri = {
-            Bekliyor: { metin: "Bekliyor", sinif: "status-badge--pending" },
-            Islemde: { metin: "İşlemde", sinif: "status-badge--in-progress" },
-            "İşlemde": { metin: "İşlemde", sinif: "status-badge--in-progress" },
-            Tamamlandi: { metin: "Tamamlandı", sinif: "status-badge--confirmed" },
-            "Tamamlandı": { metin: "Tamamlandı", sinif: "status-badge--confirmed" },
-            Iptal: { metin: "İptal", sinif: "status-badge--cancelled" },
-            "İptal": { metin: "İptal", sinif: "status-badge--cancelled" }
+        const adminDurumMeta = {
+            bekliyor: { api: "Bekliyor", metin: "Bekliyor", sinif: "status-badge--pending" },
+            islemde: { api: "Islemde", metin: "İşlemde", sinif: "status-badge--in-progress" },
+            tamamlandi: { api: "Tamamlandi", metin: "Tamamlandı", sinif: "status-badge--confirmed" },
+            iptal: { api: "Iptal", metin: "İptal", sinif: "status-badge--cancelled" }
         };
 
+        function durumAnahtari(deger) {
+            return String(deger || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase();
+        }
+
+        function adminDurum(deger) {
+            const key = durumAnahtari(deger);
+            return adminDurumMeta[key] || {
+                api: "",
+                metin: deger || "Bilinmiyor",
+                sinif: "status-badge--neutral"
+            };
+        }
+
+        function randevuZamaniGecmisMi(deger) {
+            const eslesme = String(deger || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+            if (!eslesme) return false;
+            const randevuZamani = new Date(
+                Number(eslesme[1]),
+                Number(eslesme[2]) - 1,
+                Number(eslesme[3]),
+                Number(eslesme[4]),
+                Number(eslesme[5])
+            );
+            return Number.isFinite(randevuZamani.getTime()) && randevuZamani < new Date();
+        }
+
+        function tabloDurumuGoster(tbody, sutunSayisi, mesaj, hata = false) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.className = `table-state${hata ? " table-state--error" : ""}`;
+            cell.colSpan = sutunSayisi;
+            cell.textContent = mesaj;
+            row.appendChild(cell);
+            tbody.replaceChildren(row);
+        }
+
+        async function apiListesiGetir(endpoint, kaynakAdi) {
+            try {
+                const response = await apiIstek(`${API_URL}/${endpoint}`);
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error(`${kaynakAdi} yanıtı liste biçiminde değil.`);
+                return data;
+            } catch (error) {
+                console.error(`${kaynakAdi} yüklenemedi:`, error);
+                if (error.name !== "ApiIstekHatasi") bildirimGoster(`${kaynakAdi} yüklenirken hata oluştu.`, "error");
+                return null;
+            }
+        }
+
         async function verileriYukle() {
-            const rRes = await fetch(`${API_URL}/randevular`);
-            if (!rRes.ok) throw new Error("Randevu listesi alınamadı.");
-            const randevular = await rRes.json();
-            const bekleyenSayisi = randevular.filter(r => r.Durum === "Bekliyor").length;
-            const islemdeSayisi = randevular.filter(r => r.Durum === "Islemde" || r.Durum === "İşlemde").length;
+            const [randevular, urunler] = await Promise.all([
+                apiListesiGetir("randevular", "Randevu listesi"),
+                apiListesiGetir("urunler", "Ürün listesi")
+            ]);
+            const randevuTablosu = document.getElementById("admin-randevu-tablosu");
+            const stokTablosu = document.getElementById("admin-stok-tablosu");
 
-            document.getElementById("kpi-toplam-randevu").textContent = randevular.length;
-            document.getElementById("kpi-bekleyen").textContent = bekleyenSayisi;
-            document.getElementById("kpi-islemde").textContent = islemdeSayisi;
+            if (randevular === null) {
+                document.getElementById("kpi-toplam-randevu").textContent = "—";
+                document.getElementById("kpi-bekleyen").textContent = "—";
+                document.getElementById("kpi-islemde").textContent = "—";
+                tabloDurumuGoster(randevuTablosu, 8, "Randevular şu anda yüklenemiyor.", true);
+            } else {
+                document.getElementById("kpi-toplam-randevu").textContent = randevular.length;
+                document.getElementById("kpi-bekleyen").textContent =
+                    randevular.filter(r => durumAnahtari(r.Durum) === "bekliyor").length;
+                document.getElementById("kpi-islemde").textContent =
+                    randevular.filter(r => durumAnahtari(r.Durum) === "islemde").length;
+                if (!randevular.length) {
+                    tabloDurumuGoster(randevuTablosu, 8, "Henüz randevu bulunmuyor.");
+                } else {
+                    randevuTablosu.innerHTML = randevular.map(r => {
+                        const bekleyenRandevuGecmis = durumAnahtari(r.Durum) === "bekliyor" &&
+                            randevuZamaniGecmisMi(r.RandevuTarihi);
+                        const durum = bekleyenRandevuGecmis
+                            ? { metin: "Tarihi Geçti", sinif: "status-badge--overdue" }
+                            : adminDurum(r.Durum);
+                        const apiDurum = durum.api || "Bekliyor";
+                        const id = Number(r.RandevuID);
+                        const tarih = String(r.RandevuTarihi || "").replace("T", " ").slice(0, 16);
+                        const tutar = Number(r.ToplamTutar);
+                        return `
+                            <tr>
+                                <td>#${Number.isSafeInteger(id) ? id : "—"}</td>
+                                <td class="admin-nowrap">${escapeHtml(r.MusteriAdi)}<br><small class="admin-subtext">${escapeHtml(r.Telefon)}</small></td>
+                                <td><strong class="plate-badge">${escapeHtml(r.Plaka)}</strong><br><small class="admin-subtext">${escapeHtml(r.MarkaModel)} (${escapeHtml(r.KasaTipi)})</small></td>
+                                <td>${escapeHtml(r.IslemAdi)}</td>
+                                <td class="admin-nowrap">${escapeHtml(tarih)}</td>
+                                <td class="admin-nowrap">${Number.isFinite(tutar) ? tutar.toLocaleString("tr-TR") : "—"} ₺</td>
+                                <td>
+                                    <span class="status-badge ${durum.sinif}">${escapeHtml(durum.metin)}</span>
+                                    ${bekleyenRandevuGecmis ? '<small class="admin-subtext">Durum güncellenmeli</small>' : ""}
+                                </td>
+                                <td>
+                                    <select class="admin-status-select" data-current-value="${escapeHtml(apiDurum)}"
+                                        aria-label="${escapeHtml(r.MusteriAdi)} randevusunun durumunu güncelle"
+                                        onchange="durumGuncelle(${Number.isSafeInteger(id) ? id : 0}, this)"
+                                        ${Number.isSafeInteger(id) ? "" : "disabled"}>
+                                        <option value="Bekliyor" ${apiDurum === "Bekliyor" ? "selected" : ""}>${bekleyenRandevuGecmis ? "Tarihi Geçti" : "Bekliyor"}</option>
+                                        <option value="Islemde" ${apiDurum === "Islemde" ? "selected" : ""}>İşlemde</option>
+                                        <option value="Tamamlandi" ${apiDurum === "Tamamlandi" ? "selected" : ""}>Tamamlandı</option>
+                                        <option value="Iptal" ${apiDurum === "Iptal" ? "selected" : ""}>İptal</option>
+                                    </select>
+                                </td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+            }
 
-            document.getElementById("admin-randevu-tablosu").innerHTML = randevular.map(r => {
-                const durum = adminDurumEtiketleri[r.Durum] || {
-                    metin: r.Durum || "Bilinmiyor",
-                    sinif: "status-badge--neutral"
-                };
-                return `
-                    <tr>
-                        <td>#${r.RandevuID}</td>
-                        <td class="admin-nowrap">${r.MusteriAdi}<br><small class="admin-subtext">${r.Telefon}</small></td>
-                        <td><strong class="plate-badge">${r.Plaka}</strong><br><small class="admin-subtext">${r.MarkaModel} (${r.KasaTipi})</small></td>
-                        <td>${r.IslemAdi}</td>
-                        <td class="admin-nowrap">${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
-                        <td class="admin-nowrap">${Number(r.ToplamTutar).toLocaleString("tr-TR")} ₺</td>
-                        <td><span class="status-badge ${durum.sinif}">${durum.metin}</span></td>
-                        <td>
-                            <select class="admin-status-select" onchange="durumGuncelle(${r.RandevuID}, this.value)">
-                                <option value="Bekliyor" ${r.Durum === "Bekliyor" ? "selected" : ""}>Bekliyor</option>
-                                <option value="Islemde" ${r.Durum === "Islemde" || r.Durum === "İşlemde" ? "selected" : ""}>İşlemde</option>
-                                <option value="Tamamlandi" ${r.Durum === "Tamamlandi" || r.Durum === "Tamamlandı" ? "selected" : ""}>Tamamlandı</option>
-                                <option value="Iptal" ${r.Durum === "Iptal" || r.Durum === "İptal" ? "selected" : ""}>İptal</option>
-                            </select>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-
-            const uRes = await fetch(`${API_URL}/urunler`);
-            if (!uRes.ok) throw new Error("Ürün listesi alınamadı.");
-            const urunler = await uRes.json();
-            document.getElementById("kpi-toplam-urun").textContent = urunler.length;
-            document.getElementById("admin-stok-tablosu").innerHTML = urunler.map(u => `
-                <tr>
-                    <td>#${u.UrunID}</td>
-                    <td class="admin-product-name">${u.UrunAdi}</td>
-                    <td class="admin-product-category"><span class="product-badge">${u.Kategori}</span></td>
-                    <td class="admin-nowrap">${Number(u.Fiyat).toLocaleString("tr-TR")} ₺</td>
-                    <td><strong class="stock-badge ${Number(u.StokAdedi) <= 20 ? "stock-badge--low" : "stock-badge--normal"}">${u.StokAdedi}</strong></td>
-                </tr>
-            `).join("");
+            if (urunler === null) {
+                document.getElementById("kpi-toplam-urun").textContent = "—";
+                tabloDurumuGoster(stokTablosu, 5, "Ürün stok bilgileri şu anda yüklenemiyor.", true);
+            } else {
+                document.getElementById("kpi-toplam-urun").textContent = urunler.length;
+                if (!urunler.length) {
+                    tabloDurumuGoster(stokTablosu, 5, "Henüz ürün bulunmuyor.");
+                } else {
+                    stokTablosu.innerHTML = urunler.map(u => {
+                        const stok = Number(u.StokAdedi);
+                        const fiyat = Number(u.Fiyat);
+                        return `
+                            <tr>
+                                <td>#${Number(u.UrunID)}</td>
+                                <td class="admin-product-name">${escapeHtml(u.UrunAdi)}</td>
+                                <td class="admin-product-category"><span class="product-badge">${escapeHtml(u.Kategori)}</span></td>
+                                <td class="admin-nowrap">${Number.isFinite(fiyat) ? fiyat.toLocaleString("tr-TR") : "—"} ₺</td>
+                                <td><strong class="stock-badge ${stok <= 20 ? "stock-badge--low" : "stock-badge--normal"}">${Number.isFinite(stok) ? stok : "—"}</strong></td>
+                            </tr>
+                        `;
+                    }).join("");
+                }
+            }
             urunleriFiltrele();
         }
 
         function urunleriFiltrele() {
             const arama = document.getElementById("admin-stok-arama").value.trim().toLocaleLowerCase("tr-TR");
             document.querySelectorAll("#admin-stok-tablosu tr").forEach(row => {
-                const urunAdi = row.querySelector(".admin-product-name").textContent.toLocaleLowerCase("tr-TR");
-                const kategori = row.querySelector(".admin-product-category").textContent.toLocaleLowerCase("tr-TR");
+                const urunAdiAlani = row.querySelector(".admin-product-name");
+                const kategoriAlani = row.querySelector(".admin-product-category");
+                if (!urunAdiAlani || !kategoriAlani) {
+                    row.hidden = false;
+                    return;
+                }
+                const urunAdi = urunAdiAlani.textContent.toLocaleLowerCase("tr-TR");
+                const kategori = kategoriAlani.textContent.toLocaleLowerCase("tr-TR");
                 row.hidden = !urunAdi.includes(arama) && !kategori.includes(arama);
             });
         }
 
-        async function durumGuncelle(randevuId, yeniDurum) {
-            const res = await fetch(`${API_URL}/randevular/${randevuId}/durum`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ Durum: yeniDurum })
-            });
-            const data = await res.json();
-            if (res.ok) {
-                alert(data.mesaj);
+        async function durumGuncelle(randevuId, secici) {
+            const oncekiDurum = secici.dataset.currentValue;
+            const yeniDurum = secici.value;
+            if (yeniDurum === oncekiDurum) return;
+            const secilenDurum = adminDurum(yeniDurum).metin;
+            if (!window.confirm(`#${randevuId} numaralı randevunun durumu "${secilenDurum}" olarak değiştirilsin mi?`)) {
+                secici.value = oncekiDurum;
+                return;
+            }
+
+            secici.disabled = true;
+            try {
+                await apiIstek(`${API_URL}/randevular/${randevuId}/durum`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ Durum: yeniDurum })
+                });
+                secici.dataset.currentValue = yeniDurum;
                 await verileriYukle();
-            } else {
-                alert("Durum güncellenemedi.");
+                bildirimGoster("Randevu durumu güncellendi.", "success");
+            } catch (error) {
+                secici.value = oncekiDurum;
+                if (error.name !== "ApiIstekHatasi") {
+                    console.error("Randevu durumu güncellenemedi:", error);
+                    bildirimGoster("Randevu durumu güncellenemedi.", "error");
+                }
+            } finally {
+                secici.disabled = false;
             }
         }
 
-        const aktifUser = getAktifKullanici();
-        document.getElementById("admin-stok-arama").addEventListener("input", urunleriFiltrele);
-        if (!aktifUser || aktifUser.Rol !== "Admin") {
-            alert("Bu sayfaya sadece yetkili personel (Admin) erişebilir.");
-            window.location.href = "index.html";
+        const adminContent = document.getElementById("admin-content");
+        const adminSearch = document.getElementById("admin-stok-arama");
+        let aktifUser = null;
+        try {
+            aktifUser = getAktifKullanici();
+        } catch (error) {
+            console.error("Oturum bilgisi okunamadı:", error);
+        }
+
+        if (!adminContent || !adminSearch) {
+            console.error("Yönetim paneli gerekli sayfa öğelerini bulamadı.");
+        } else if (!aktifUser || aktifUser.Rol !== "Admin") {
+            window.location.replace("index.html");
         } else {
+            adminContent.hidden = false;
+            adminSearch.addEventListener("input", urunleriFiltrele);
             verileriYukle().catch(error => {
                 console.error("Yönetim paneli verileri yüklenemedi:", error);
-                alert("Yönetim paneli verileri yüklenirken hata oluştu.");
+                bildirimGoster("Yönetim paneli verileri yüklenirken beklenmeyen bir hata oluştu.", "error");
             });
         }
     </script>

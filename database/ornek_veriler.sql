@@ -110,10 +110,10 @@ BEGIN
 END
 GO
 
--- Sena sende buraya yazcan aynı sekilde
-IF NOT EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE Email = 'arkadasin@gmail.com')
+-- Sena Admin kayıt
+IF NOT EXISTS (SELECT 1 FROM dbo.Kullanicilar WHERE Email = 'nadirsonmez23@hotmail.com')
 BEGIN
     INSERT INTO dbo.Kullanicilar (AdSoyad, Telefon, Email, Sifre, Rol)
-    VALUES ('Kendi giris yaptigin yerin ad soyadi sena buralari tek tek yaz', '05XXXXXXXXX', 'arkadasin@gmail.com', '123456', 'Admin');
+    VALUES ('Nadir Sonmez', '05055817574', 'nadirsonmez23@hotmail.com', 'nadir123.', 'Admin');
 END
 GO

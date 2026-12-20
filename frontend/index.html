@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Ana Sayfa</title>
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
     <nav>
@@ -24,35 +24,35 @@
             <div class="card">
                 <h2>Giriş Yap</h2>
                 <div class="form-group">
-                    <label>Telefon Numarası</label>
-                    <input type="text" id="giris-tel" placeholder="05XX XXX XX XX">
+                    <label for="giris-tel">Telefon Numarası</label>
+                    <input type="tel" id="giris-tel" inputmode="tel" autocomplete="tel" placeholder="05XX XXX XX XX" required>
                 </div>
                 <div class="form-group">
-                    <label>Şifre</label>
-                    <input type="password" id="giris-sifre" placeholder="••••••">
+                    <label for="giris-sifre">Şifre</label>
+                    <input type="password" id="giris-sifre" autocomplete="current-password" placeholder="••••••" required>
                 </div>
-                <button class="btn-primary" onclick="girisYap()">Giriş Yap</button>
+                <button class="btn-primary" type="button" onclick="girisYap(this)">Giriş Yap</button>
             </div>
 
             <div class="card">
                 <h2>Kayıt Ol</h2>
                 <div class="form-group">
-                    <label>Ad Soyad</label>
-                    <input type="text" id="kayit-ad" placeholder="Adınız Soyadınız">
+                    <label for="kayit-ad">Ad Soyad</label>
+                    <input type="text" id="kayit-ad" autocomplete="name" placeholder="Adınız Soyadınız" required>
                 </div>
                 <div class="form-group">
-                    <label>Telefon</label>
-                    <input type="text" id="kayit-tel" placeholder="05XX XXX XX XX">
+                    <label for="kayit-tel">Telefon</label>
+                    <input type="tel" id="kayit-tel" inputmode="tel" autocomplete="tel" placeholder="05XX XXX XX XX" required>
                 </div>
                 <div class="form-group">
-                    <label>E-posta (İsteğe Bağlı)</label>
-                    <input type="email" id="kayit-email" placeholder="ornek@mail.com">
+                    <label for="kayit-email">E-posta (İsteğe Bağlı)</label>
+                    <input type="email" id="kayit-email" autocomplete="email" placeholder="ornek@mail.com">
                 </div>
                 <div class="form-group">
-                    <label>Şifre</label>
-                    <input type="password" id="kayit-sifre" placeholder="••••••">
+                    <label for="kayit-sifre">Şifre</label>
+                    <input type="password" id="kayit-sifre" autocomplete="new-password" placeholder="••••••" required>
                 </div>
-                <button class="secondary" onclick="kayitOl()">Kayıt Ol</button>
+                <button class="secondary" type="button" onclick="kayitOl(this)">Kayıt Ol</button>
             </div>
         </div>
 
@@ -61,15 +61,15 @@
             <div class="card">
                 <h2>Yeni Araç Ekle</h2>
                 <div class="form-group">
-                    <label>Plaka</label>
-                    <input type="text" id="arac-plaka" placeholder="23 ABC 123">
+                    <label for="arac-plaka">Plaka</label>
+                    <input type="text" id="arac-plaka" autocomplete="off" placeholder="23 ABC 123" required>
                 </div>
                 <div class="form-group">
-                    <label>Marka / Model</label>
-                    <input type="text" id="arac-model" placeholder="Örn: Citroën C-Elysée">
+                    <label for="arac-model">Marka / Model</label>
+                    <input type="text" id="arac-model" autocomplete="off" placeholder="Örn: Citroën C-Elysée" required>
                 </div>
                 <div class="form-group">
-                    <label>Kasa Tipi</label>
+                    <label for="arac-kasa">Kasa Tipi</label>
                     <select id="arac-kasa">
                         <option value="Sedan">Sedan</option>
                         <option value="Hatchback">Hatchback</option>
@@ -77,7 +77,7 @@
                         <option value="Ticari">Ticari</option>
                     </select>
                 </div>
-                <button class="btn-primary" onclick="aracEkle()">Aracı Kaydet</button>
+                <button class="btn-primary" type="button" onclick="aracEkle(this)">Aracı Kaydet</button>
             </div>
 
             <div class="card">
@@ -88,141 +88,223 @@
 
         <!-- HİZMETLER VİTRİNİ -->
         <h2>Bakım Hizmetlerimiz</h2>
-        <div id="hizmet-listesi" class="grid service-grid">Yükleniyor...</div>
+        <div id="hizmet-listesi" class="grid service-grid" aria-live="polite">Yükleniyor...</div>
 
         <!-- PAKETLER VİTRİNİ -->
         <h2>Avantajlı Bakım Paketleri</h2>
-        <div id="paket-listesi" class="grid package-grid">Yükleniyor...</div>
+        <div id="paket-listesi" class="grid package-grid" aria-live="polite">Yükleniyor...</div>
     </div>
 
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=10"></script>
     <script>
+        function durumMesajiGoster(alan, baslik, aciklama, tur = "empty") {
+            const kart = document.createElement("article");
+            kart.className = `empty-state data-state data-state--${tur}`;
+            const baslikAlani = document.createElement("strong");
+            const aciklamaAlani = document.createElement("span");
+            baslikAlani.textContent = baslik;
+            aciklamaAlani.textContent = aciklama;
+            kart.append(baslikAlani, aciklamaAlani);
+            alan.replaceChildren(kart);
+        }
+
+        function telefonNormalize(deger) {
+            let rakamlar = String(deger || "").replace(/\D/g, "");
+            if (rakamlar.startsWith("0090")) rakamlar = rakamlar.slice(4);
+            else if (rakamlar.startsWith("90") && rakamlar.length === 12) rakamlar = rakamlar.slice(2);
+            if (rakamlar.length === 11 && rakamlar.startsWith("0")) rakamlar = rakamlar.slice(1);
+            return rakamlar.length === 10 && rakamlar.startsWith("5") ? `0${rakamlar}` : null;
+        }
+
+        async function listeyiYukle(endpoint, alanId, bosBaslik, bosAciklama, hataMesaji, renderSatir) {
+            const alan = document.getElementById(alanId);
+            try {
+                const res = await apiIstek(`${API_URL}/${endpoint}`);
+                const veriler = await res.json();
+                if (!Array.isArray(veriler)) throw new Error("Beklenmeyen API yanıtı.");
+                if (veriler.length === 0) {
+                    durumMesajiGoster(alan, bosBaslik, bosAciklama);
+                    return;
+                }
+                alan.innerHTML = veriler.map(renderSatir).join("");
+            } catch (error) {
+                console.error(`${endpoint} verileri yüklenemedi:`, error);
+                if (error.name !== "ApiIstekHatasi") bildirimGoster(hataMesaji, "error");
+                durumMesajiGoster(alan, "Şu anda yüklenemiyor", hataMesaji, "error");
+            }
+        }
+
         async function sayfaYukle() {
             const user = getAktifKullanici();
             if (user) {
                 document.getElementById("auth-bolumu").hidden = true;
                 document.getElementById("arac-bolumu").hidden = false;
-                araclariGetir(user.KullaniciID);
+                araclariGetir(user.KullaniciID).catch(error => {
+                    console.error("Araç listesi yüklenemedi:", error);
+                });
             }
 
-            // Hizmetleri çek
-            const hRes = await fetch(`${API_URL}/hizmetler`);
-            const hizmetler = await hRes.json();
-            document.getElementById("hizmet-listesi").innerHTML = hizmetler.map(h => `
-                <article class="card showcase-card service-card">
-                    <div class="showcase-card-content">
-                        <div class="service-icon-badge" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.5 7.5 9.5 4.3-2 7.5-5 7.5-9.5V6L12 3z"></path>
-                                <path d="m8.5 12 2.2 2.2 4.8-4.8"></path>
-                            </svg>
-                        </div>
-                        <h3>${h.HizmetAdi}</h3>
-                        <p class="service-description">${h.Aciklama || ""}</p>
-                        <div class="service-duration">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="9"></circle>
-                                <path d="M12 7v5l3 2"></path>
-                            </svg>
-                            <span>Tahmini Süre: ${h.SureDakika} dk</span>
-                        </div>
-                        <div class="service-price">${h.TabanFiyat} ₺</div>
-                    </div>
-                    <a class="btn-primary" href="randevu.html">Randevu Al</a>
-                </article>
-            `).join("");
-
-            // Paketleri çek
-            const pRes = await fetch(`${API_URL}/paketler`);
-            const paketler = await pRes.json();
-            document.getElementById("paket-listesi").innerHTML = paketler.map(p => `
-                <article class="card showcase-card package-card">
-                    <div class="showcase-card-content">
-                        <span class="package-badge">AVANTAJLI PAKET</span>
-                        <h3>${p.PaketAdi}</h3>
-                        <div class="package-price">${p.Fiyat} ₺</div>
-                        <p class="package-description">${p.KullanimHakki} Kullanım Hakkı <span aria-hidden="true">•</span> ${p.GecerlilikGun} Gün Geçerli</p>
-                    </div>
-                    <a class="btn-primary" href="randevu.html">Randevu Al</a>
-                </article>
-            `).join("");
+            await Promise.all([
+                listeyiYukle(
+                    "hizmetler",
+                    "hizmet-listesi",
+                    "Henüz hizmet eklenmemiş",
+                    "Yeni bakım hizmetleri eklendiğinde burada listelenecek.",
+                    "Bakım hizmetleri yüklenirken hata oluştu.",
+                    h => `
+                        <article class="card showcase-card service-card">
+                            <div class="showcase-card-content">
+                                <div class="service-icon-badge" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.5 7.5 9.5 4.3-2 7.5-5 7.5-9.5V6L12 3z"></path>
+                                        <path d="m8.5 12 2.2 2.2 4.8-4.8"></path>
+                                    </svg>
+                                </div>
+                                <h3>${escapeHtml(h.HizmetAdi)}</h3>
+                                <p class="service-description">${escapeHtml(h.Aciklama || "")}</p>
+                                <div class="service-duration">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"></circle>
+                                        <path d="M12 7v5l3 2"></path>
+                                    </svg>
+                                    <span>Tahmini Süre: ${escapeHtml(h.SureDakika)} dk</span>
+                                </div>
+                                <div class="service-price">${Number(h.TabanFiyat).toLocaleString("tr-TR")} ₺</div>
+                            </div>
+                            <a class="btn-primary" href="randevu.html">Randevu Al</a>
+                        </article>
+                    `
+                ),
+                listeyiYukle(
+                    "paketler",
+                    "paket-listesi",
+                    "Henüz bakım paketi yok",
+                    "Avantajlı paketler eklendiğinde burada görüntülenecek.",
+                    "Bakım paketleri yüklenirken hata oluştu.",
+                    p => `
+                        <article class="card showcase-card package-card">
+                            <div class="showcase-card-content">
+                                <span class="package-badge">AVANTAJLI PAKET</span>
+                                <h3>${escapeHtml(p.PaketAdi)}</h3>
+                                <div class="package-price">${Number(p.Fiyat).toLocaleString("tr-TR")} ₺</div>
+                                <p class="package-description">${escapeHtml(p.KullanimHakki)} Kullanım Hakkı <span aria-hidden="true">•</span> ${escapeHtml(p.GecerlilikGun)} Gün Geçerli</p>
+                            </div>
+                            <a class="btn-primary" href="randevu.html">Randevu Al</a>
+                        </article>
+                    `
+                )
+            ]);
         }
 
-        async function girisYap() {
-            const Telefon = document.getElementById("giris-tel").value;
+        async function girisYap(buton) {
+            const Telefon = document.getElementById("giris-tel").value.trim();
             const Sifre = document.getElementById("giris-sifre").value;
-            const res = await fetch(`${API_URL}/giris`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ Telefon, Sifre })
-            });
-            const data = await res.json();
-            if (res.ok) {
-                setAktifKullanici(data);
-                location.reload();
-            } else {
-                alert(data.detail || "Giriş başarısız.");
+            if (!telefonNormalize(Telefon) || !Sifre.trim()) {
+                bildirimGoster("Geçerli bir telefon numarası ve şifre girin.", "warning");
+                return;
             }
+
+            await butonYukle(buton, async () => {
+                const res = await apiIstek(`${API_URL}/giris`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ Telefon, Sifre })
+                });
+                const data = await res.json();
+                setAktifKullanici(data);
+                bildirimGoster("Giriş başarılı.", "success");
+                window.setTimeout(() => location.reload(), 500);
+            });
         }
 
-        async function kayitOl() {
-            const AdSoyad = document.getElementById("kayit-ad").value;
-            const Telefon = document.getElementById("kayit-tel").value;
-            const Email = document.getElementById("kayit-email").value || null;
+        async function kayitOl(buton) {
+            const AdSoyad = document.getElementById("kayit-ad").value.trim();
+            const Telefon = document.getElementById("kayit-tel").value.trim();
+            const Email = document.getElementById("kayit-email").value.trim() || null;
             const Sifre = document.getElementById("kayit-sifre").value;
-            const res = await fetch(`${API_URL}/kayit`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ AdSoyad, Telefon, Email, Sifre })
+            if (!AdSoyad || !telefonNormalize(Telefon) || !Sifre.trim()) {
+                bildirimGoster("Ad soyad, geçerli telefon ve şifre alanlarını doldurun.", "warning");
+                return;
+            }
+            if (Email && document.getElementById("kayit-email").validity.typeMismatch) {
+                bildirimGoster("Geçerli bir e-posta adresi girin.", "warning");
+                return;
+            }
+
+            await butonYukle(buton, async () => {
+                await apiIstek(`${API_URL}/kayit`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ AdSoyad, Telefon, Email, Sifre })
+                });
+                bildirimGoster("Kayıt başarılı! Şimdi giriş yapabilirsiniz.", "success");
             });
-            const data = await res.json();
-            alert(res.ok ? "Kayıt başarılı! Şimdi giriş yapabilirsiniz." : data.detail);
         }
 
         async function araclariGetir(kullaniciId) {
-            const res = await fetch(`${API_URL}/araclar/${kullaniciId}`);
-            const araclar = await res.json();
             const alan = document.getElementById("arac-listesi");
-            if (araclar.length === 0) {
-                alan.innerHTML = '<p class="empty-state">Henüz kayıtlı aracınız yok.</p>';
+            try {
+                const res = await apiIstek(`${API_URL}/araclar/${encodeURIComponent(kullaniciId)}`);
+                const araclar = await res.json();
+                if (!Array.isArray(araclar)) throw new Error("Beklenmeyen araç listesi yanıtı.");
+                if (araclar.length === 0) {
+                    durumMesajiGoster(alan, "Henüz kayıtlı aracınız yok", "Aracınızı ekleyerek servis randevusu alabilirsiniz.");
+                    return;
+                }
+                alan.innerHTML = araclar.map(a => `
+                    <article class="vehicle-item">
+                        <svg class="vehicle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m5 11 1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11"></path>
+                            <path d="M3.5 11h17v7h-17zM5.5 18v1.5m13-1.5v1.5M3.5 14h2m13 0h2"></path>
+                            <circle cx="7" cy="14.5" r=".7"></circle>
+                            <circle cx="17" cy="14.5" r=".7"></circle>
+                        </svg>
+                        <strong class="vehicle-plate">${escapeHtml(a.Plaka)}</strong>
+                        <span class="vehicle-meta">${escapeHtml(a.MarkaModel)}</span>
+                        <span class="vehicle-badge">${escapeHtml(a.KasaTipi)}</span>
+                    </article>
+                `).join("");
+            } catch (error) {
+                console.error("Araç listesi yüklenemedi:", error);
+                if (error.name !== "ApiIstekHatasi") bildirimGoster("Kayıtlı araçlar yüklenemedi.", "error");
+                durumMesajiGoster(alan, "Araç listesi yüklenemedi", "Lütfen sayfayı yenileyip tekrar deneyin.", "error");
+            }
+        }
+
+        function plakaNormalize(deger) {
+            const plaka = String(deger || "").toLocaleUpperCase("tr-TR").replace(/[^0-9A-ZÇĞİÖŞÜ]/g, "");
+            const eslesme = plaka.match(/^(\d{2})([A-ZÇĞİÖŞÜ]{1,3})(\d{2,4})$/);
+            if (!eslesme || Number(eslesme[1]) < 1 || Number(eslesme[1]) > 81) return null;
+            return `${eslesme[1]} ${eslesme[2]} ${eslesme[3]}`;
+        }
+
+        async function aracEkle(buton) {
+            const user = getAktifKullanici();
+            const Plaka = plakaNormalize(document.getElementById("arac-plaka").value);
+            const MarkaModel = document.getElementById("arac-model").value.trim();
+            const KasaTipi = document.getElementById("arac-kasa").value;
+            if (!user || !Plaka || !MarkaModel) {
+                bildirimGoster("Geçerli bir plaka ve marka/model girin.", "warning");
                 return;
             }
-            alan.innerHTML = araclar.map(a => `
-                <article class="vehicle-item">
-                    <svg class="vehicle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m5 11 1.5-4.2A2 2 0 0 1 8.4 5.5h7.2a2 2 0 0 1 1.9 1.3L19 11"></path>
-                        <path d="M3.5 11h17v7h-17zM5.5 18v1.5m13-1.5v1.5M3.5 14h2m13 0h2"></path>
-                        <circle cx="7" cy="14.5" r=".7"></circle>
-                        <circle cx="17" cy="14.5" r=".7"></circle>
-                    </svg>
-                    <strong class="vehicle-plate">${a.Plaka}</strong>
-                    <span class="vehicle-meta">${a.MarkaModel}</span>
-                    <span class="vehicle-badge">${a.KasaTipi}</span>
-                </article>
-            `).join("");
-        }
 
-        async function aracEkle() {
-            const user = getAktifKullanici();
-            const Plaka = document.getElementById("arac-plaka").value;
-            const MarkaModel = document.getElementById("arac-model").value;
-            const KasaTipi = document.getElementById("arac-kasa").value;
-            const res = await fetch(`${API_URL}/araclar`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ KullaniciID: user.KullaniciID, Plaka, MarkaModel, KasaTipi })
-            });
-            const data = await res.json();
-            if (res.ok) {
-                araclariGetir(user.KullaniciID);
+            await butonYukle(buton, async () => {
+                await apiIstek(`${API_URL}/araclar`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ KullaniciID: user.KullaniciID, Plaka, MarkaModel, KasaTipi })
+                });
+                bildirimGoster("Araç başarıyla kaydedildi.", "success");
+                await araclariGetir(user.KullaniciID);
                 document.getElementById("arac-plaka").value = "";
                 document.getElementById("arac-model").value = "";
-            } else {
-                alert(data.detail);
-            }
+            });
         }
 
-        sayfaYukle();
+        sayfaYukle().catch(error => {
+            console.error("Ana sayfa yüklenemedi:", error);
+            bildirimGoster("Ana sayfa yüklenirken beklenmeyen bir hata oluştu.", "error");
+        });
     </script>
 </body>
 </html>

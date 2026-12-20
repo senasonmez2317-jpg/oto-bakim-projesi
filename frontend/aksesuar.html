@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Aksesuar Mağazası</title>
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
     <nav>
@@ -118,25 +118,53 @@
                 <div id="sepet-icerik" class="cart-items" hidden></div>
                 <div class="cart-summary">
                     <div id="sepet-toplam" class="cart-total" hidden></div>
-                    <button id="siparis-btn" class="cart-checkout" type="button" hidden onclick="siparisiTamamla()">Siparişi Onayla</button>
+                    <button id="siparis-btn" class="cart-checkout" type="button" hidden onclick="siparisiTamamla(this)">Siparişi Onayla</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <script src="app.js?v=5"></script>
+    <script src="app.js?v=6"></script>
     <script>
         let urunler = [];
         let sepet = [];
         let seciliKategori = "all";
+        let urunYuklemeDurumu = "loading";
 
         async function urunleriYukle() {
-            const res = await fetch(`${API_URL}/urunler`);
-            urunler = await res.json();
-            urunleriCiz();
+            const alan = document.getElementById("urun-listesi");
+            try {
+                const res = await apiIstek(`${API_URL}/urunler`);
+                const veriler = await res.json();
+                if (!Array.isArray(veriler)) throw new Error("Ürün listesi beklenen biçimde değil.");
+                urunler = veriler;
+                urunYuklemeDurumu = veriler.length ? "ready" : "empty";
+                urunleriCiz();
+            } catch (error) {
+                console.error("Ürünler yüklenemedi:", error);
+                urunler = [];
+                urunYuklemeDurumu = "error";
+                document.getElementById("urun-sayisi").textContent = "Ürünler yüklenemedi";
+                alan.innerHTML = '<p class="empty-products store-message--error">Ürünler şu anda yüklenemiyor. Lütfen daha sonra tekrar deneyin.</p>';
+                if (error.name !== "ApiIstekHatasi") bildirimGoster("Ürünler yüklenirken hata oluştu.", "error");
+            }
         }
 
         function urunleriCiz() {
+            const urunSayisi = document.getElementById("urun-sayisi");
+            const urunAlani = document.getElementById("urun-listesi");
+            if (urunYuklemeDurumu === "loading") {
+                urunSayisi.textContent = "Ürünler yükleniyor...";
+                urunAlani.innerHTML = '<p class="empty-products">Ürünler yükleniyor...</p>';
+                return;
+            }
+            if (urunYuklemeDurumu === "error") return;
+            if (urunYuklemeDurumu === "empty") {
+                urunSayisi.textContent = "0 ürün";
+                urunAlani.innerHTML = '<p class="empty-products">Mağazada henüz ürün bulunmuyor.</p>';
+                return;
+            }
+
             const aranan = document.getElementById("urun-arama").value.trim().toLocaleLowerCase("tr-TR");
             const kategoriEslesmeleri = {
                 parts: ["Yedek Parça"],
@@ -149,18 +177,23 @@
                 const kategoriUygun = seciliKategori === "all" ||
                     (kategoriEslesmeleri[seciliKategori] || []).includes(u.Kategori);
                 const aramaUygun = !aranan ||
-                    u.UrunAdi.toLocaleLowerCase("tr-TR").includes(aranan) ||
-                    u.Kategori.toLocaleLowerCase("tr-TR").includes(aranan);
+                    String(u.UrunAdi || "").toLocaleLowerCase("tr-TR").includes(aranan) ||
+                    String(u.Kategori || "").toLocaleLowerCase("tr-TR").includes(aranan);
                 return kategoriUygun && aramaUygun;
             });
 
-            document.getElementById("urun-sayisi").innerText = `${gorunenUrunler.length} Ürün Listeleniyor`;
-            document.getElementById("urun-listesi").innerHTML = gorunenUrunler.length ? gorunenUrunler.map(u => `
+            urunSayisi.textContent = `${gorunenUrunler.length} Ürün Listeleniyor`;
+            urunAlani.innerHTML = gorunenUrunler.length ? gorunenUrunler.map(u => `
                 ${urunKartiOlustur(u)}
             `).join("") : `<p class="empty-products">Bu filtreye uygun ürün bulunamadı.</p>`;
         }
 
         function urunKartiOlustur(urun) {
+            const urunId = Number(urun.UrunID);
+            const urunAdi = String(urun.UrunAdi || "");
+            const kategori = String(urun.Kategori || "");
+            const stok = Number(urun.StokAdedi);
+            const fiyat = Number(urun.Fiyat);
             const kategoriGorselleri = {
                 "Yedek Parça": ["parts", "yedek-parca.png", '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3z"></path>'],
                 "Bakım Kimyasalı": ["chemicals", "bakim-kimyasallari.png", '<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"></path><path d="M8 15h8"></path>'],
@@ -170,7 +203,7 @@
                 "Ekipmanlar": ["equipment", "ekipmanlar.png", '<path d="M12 3 3.5 19h17L12 3z"></path><path d="M12 9v4m0 3h.01"></path>'],
                 "Yol Güvenliği": ["safety", "yol-guvenligi.png", '<path d="M12 3 3.5 19h17L12 3z"></path><path d="M12 9v4m0 3h.01"></path>']
             };
-            const [gorselSinifi, gorselDosyasi, ikon] = kategoriGorselleri[urun.Kategori] || ["general", null, '<path d="M5 16h14l-1.5-6h-11L5 16z"></path><circle cx="8" cy="18" r="1.5"></circle><circle cx="16" cy="18" r="1.5"></circle><path d="m7 10 1.5-3h7L17 10"></path>'];
+            const [gorselSinifi, gorselDosyasi, ikon] = kategoriGorselleri[kategori] || ["general", null, '<path d="M5 16h14l-1.5-6h-11L5 16z"></path><circle cx="8" cy="18" r="1.5"></circle><circle cx="16" cy="18" r="1.5"></circle><path d="m7 10 1.5-3h7L17 10"></path>'];
 
             return `
                 <article class="card product-card">
@@ -179,8 +212,8 @@
                         <svg class="product-art-fallback" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" hidden>${ikon}</svg>
                     </div>
                     <div class="product-card-info">
-                        <span class="product-badge">${urun.Kategori}</span>
-                        <h3 class="product-title">${urun.UrunAdi}</h3>
+                        <span class="product-badge">${escapeHtml(kategori)}</span>
+                        <h3 class="product-title">${escapeHtml(urunAdi)}</h3>
                         <div class="product-rating" aria-label="Örnek puan: 4.8 üzerinden 5, 124 değerlendirme">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.5 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.5 6.3-.9z"></path></svg>
                             <span>4.8</span>
@@ -188,11 +221,11 @@
                         </div>
                     </div>
                     <div class="product-purchase">
-                        <div class="product-price">${urun.Fiyat} ₺</div>
-                        <p class="product-stock">Stokta: <strong>${urun.StokAdedi}</strong> adet</p>
-                        <button class="product-add" ${urun.StokAdedi <= 0 ? "disabled" : ""} onclick="sepeteEkle(${urun.UrunID})">
+                        <div class="product-price">${Number.isFinite(fiyat) ? fiyat.toLocaleString("tr-TR") : "—"} ₺</div>
+                        <p class="product-stock">Stokta: <strong>${Number.isFinite(stok) ? stok : "—"}</strong> adet</p>
+                        <button class="product-add" type="button" ${!Number.isSafeInteger(urunId) || !Number.isFinite(stok) || stok <= 0 ? "disabled" : ""} onclick="sepeteEkle(${Number.isSafeInteger(urunId) ? urunId : 0})">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.4L22 9H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
-                            <span>${urun.StokAdedi > 0 ? "Sepete Ekle" : "Tükendi"}</span>
+                            <span>${stok > 0 ? "Sepete Ekle" : "Tükendi"}</span>
                         </button>
                     </div>
                 </article>
@@ -224,8 +257,8 @@
             }
 
             const eslesenler = urunler.filter(u =>
-                u.UrunAdi.toLocaleLowerCase("tr-TR").includes(aranan) ||
-                u.Kategori.toLocaleLowerCase("tr-TR").includes(aranan)
+                String(u.UrunAdi || "").toLocaleLowerCase("tr-TR").includes(aranan) ||
+                String(u.Kategori || "").toLocaleLowerCase("tr-TR").includes(aranan)
             );
 
             if (eslesenler.length === 0) {
@@ -236,14 +269,15 @@
 
             oneriKutusu.innerHTML = eslesenler.map(u => {
                 const stokVar = u.StokAdedi > 0;
+                const urunId = Number(u.UrunID);
                 return `
-                    <div class="search-suggestion${stokVar ? "" : " is-unavailable"}" ${stokVar ? `onclick="secenektenSepeteEkle(${u.UrunID})"` : ""}>
+                    <div class="search-suggestion${stokVar ? "" : " is-unavailable"}" ${stokVar && Number.isSafeInteger(urunId) ? `onclick="secenektenSepeteEkle(${urunId})"` : ""}>
                         <div>
-                            <strong class="search-suggestion-name">${u.UrunAdi}</strong>
-                            <small class="search-suggestion-meta">${u.Kategori} • Stok: ${u.StokAdedi}</small>
+                            <strong class="search-suggestion-name">${escapeHtml(u.UrunAdi)}</strong>
+                            <small class="search-suggestion-meta">${escapeHtml(u.Kategori)} • Stok: ${escapeHtml(u.StokAdedi)}</small>
                         </div>
                         <span class="search-suggestion-price">
-                            ${stokVar ? `${u.Fiyat} ₺ + Ekle` : 'Tükendi'}
+                            ${stokVar ? `${Number(u.Fiyat).toLocaleString("tr-TR")} ₺ + Ekle` : "Tükendi"}
                         </span>
                     </div>
                 `;
@@ -268,18 +302,25 @@
         });        
 
         function sepeteEkle(urunId) {
-            const urun = urunler.find(u => u.UrunID === urunId);
-            if (!urun) return;
+            const urun = urunler.find(u => Number(u.UrunID) === Number(urunId));
+            if (!urun) {
+                bildirimGoster("Ürün bulunamadı. Ürün listesini yenileyip tekrar deneyin.", "error");
+                return;
+            }
 
-            const mevcut = sepet.find(s => s.UrunID === urunId);
+            const mevcut = sepet.find(s => Number(s.UrunID) === Number(urunId));
             if (mevcut) {
                 if (mevcut.Adet >= urun.StokAdedi) {
-                    alert("Stok adedinden fazla ekleyemezsiniz.");
+                    bildirimGoster("Stok adedinden fazla ürün ekleyemezsiniz.", "warning");
                     return;
                 }
                 mevcut.Adet += 1;
             } else {
-                sepet.push({ UrunID: urun.UrunID, UrunAdi: urun.UrunAdi, Adet: 1, BirimFiyat: urun.Fiyat });
+                if (Number(urun.StokAdedi) <= 0) {
+                    bildirimGoster("Bu ürün şu anda stokta bulunmuyor.", "warning");
+                    return;
+                }
+                sepet.push({ UrunID: Number(urun.UrunID), UrunAdi: urun.UrunAdi, Adet: 1, BirimFiyat: Number(urun.Fiyat) });
             }
             sepetiCiz();
         }
@@ -294,22 +335,25 @@
             if (sepet.length === 0) {
                 bosAlan.hidden = false;
                 alan.hidden = true;
+                toplamAlan.textContent = "Toplam: 0 ₺";
                 toplamAlan.hidden = true;
                 btn.hidden = true;
+                urunSayisi.textContent = "0 ürün";
                 urunSayisi.hidden = true;
                 return;
             }
 
             let toplam = 0;
             alan.innerHTML = sepet.map((item, index) => {
-                toplam += item.Adet * item.BirimFiyat;
+                const fiyat = Number(item.BirimFiyat);
+                toplam += item.Adet * fiyat;
                 return `
                     <div class="cart-item">
                         <div class="cart-item-details">
-                            <strong>${item.UrunAdi}</strong>
-                            <small>${item.Adet} × ${item.BirimFiyat} ₺</small>
+                            <strong>${escapeHtml(item.UrunAdi)}</strong>
+                            <small>${item.Adet} × ${fiyat.toLocaleString("tr-TR")} ₺</small>
                         </div>
-                        <button class="secondary cart-remove" type="button" aria-label="${item.UrunAdi} ürününü sepetten çıkar" onclick="sepettenCikar(${index})">×</button>
+                        <button class="secondary cart-remove" type="button" aria-label="${escapeHtml(item.UrunAdi)} ürününü sepetten çıkar" onclick="sepettenCikar(${index})">×</button>
                     </div>
                 `;
             }).join("");
@@ -317,23 +361,28 @@
             const toplamAdet = sepet.reduce((adet, item) => adet + item.Adet, 0);
             bosAlan.hidden = true;
             alan.hidden = false;
-            toplamAlan.innerText = `Toplam: ${toplam} ₺`;
+            toplamAlan.textContent = `Toplam: ${toplam.toLocaleString("tr-TR")} ₺`;
             toplamAlan.hidden = false;
             btn.hidden = false;
-            urunSayisi.innerText = `${toplamAdet} ürün`;
+            urunSayisi.textContent = `${toplamAdet} ürün`;
             urunSayisi.hidden = false;
         }
 
         function sepettenCikar(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= sepet.length) return;
             sepet.splice(index, 1);
             sepetiCiz();
         }
 
-        async function siparisiTamamla() {
+        async function siparisiTamamla(buton) {
             const user = getAktifKullanici();
             if (!user) {
-                alert("Sipariş vermek için önce Ana Sayfadan giriş yapmalısınız.");
+                bildirimGoster("Sipariş vermek için önce giriş yapmalısınız.", "warning");
                 window.location.href = "index.html";
+                return;
+            }
+            if (!sepet.length) {
+                bildirimGoster("Sipariş vermeden önce sepetinize ürün ekleyin.", "warning");
                 return;
             }
 
@@ -343,22 +392,17 @@
                 BirimFiyat: s.BirimFiyat
             }));
 
-            const res = await fetch(`${API_URL}/siparisler`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ KullaniciID: user.KullaniciID, Kalemler })
-            });
-
-            const data = await res.json();
-            if (res.ok) {
-                alert("Siparişiniz alındı! Stoklar otomatik güncellendi.");
+            await butonYukle(buton, async () => {
+                await apiIstek(`${API_URL}/siparisler`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ KullaniciID: user.KullaniciID, Kalemler })
+                });
                 sepet = [];
                 sepetiCiz();
-                sepetiCiz();
-                urunleriYukle();
-            } else {
-                alert(data.detail || "Sipariş sırasında hata oluştu.");
-            }
+                bildirimGoster("Siparişiniz alındı. Stoklar güncellendi.", "success");
+                await urunleriYukle();
+            });
         }
 
         urunleriYukle();

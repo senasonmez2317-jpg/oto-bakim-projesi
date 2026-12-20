@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Oto Bakım & Servis | Randevu</title>
-    <link rel="stylesheet" href="style.css?v=12">
+    <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
     <nav>
@@ -60,7 +60,7 @@
                         </div>
                         <input type="hidden" id="randevu-tarih">
                     </div>
-                    <button class="btn-primary appointment-submit" type="button" onclick="randevuOlustur()">Randevuyu Onayla</button>
+                    <button class="btn-primary appointment-submit" type="button" onclick="randevuOlustur(this)">Randevuyu Onayla</button>
                 </section>
 
                 <aside class="card appointment-summary" aria-live="polite">
@@ -126,7 +126,7 @@
         </div>
     </div>
 
-    <script src="app.js?v=12"></script>
+    <script src="app.js?v=13"></script>
     <script>
         let hizmetListesi = [];
         let aracListesi = [];
@@ -134,12 +134,7 @@
         let tumRandevular = [];
         let seciliGun = "";
         let seciliSaat = "";
-        const randevuDurumEtiketleri = {
-            Bekliyor: { metin: "Bekliyor", sinif: "status-badge--pending" },
-            Islemde: { metin: "İşlemde", sinif: "status-badge--in-progress" },
-            Tamamlandi: { metin: "Onaylandı", sinif: "status-badge--confirmed" },
-            Iptal: { metin: "İptal", sinif: "status-badge--cancelled" }
-        };
+        let randevularYuklendi = false;
 
         async function baslat() {
             const user = getAktifKullanici();
@@ -149,49 +144,89 @@
             }
             document.getElementById("randevu-icerik").hidden = false;
 
-            // Araçları doldur
-            const aRes = await fetch(`${API_URL}/araclar/${user.KullaniciID}`);
-            aracListesi = await aRes.json();
-            document.getElementById("arac-sec").innerHTML = aracListesi.length
-                ? aracListesi.map(a => `<option value="${a.AracID}">${a.Plaka} - ${a.MarkaModel}</option>`).join("")
-                : `<option value="">Önce Ana Sayfadan Araç Ekleyin</option>`;
+            const [araclar, hizmetler, paketler] = await Promise.all([
+                apiListesiGetir(`araclar/${encodeURIComponent(user.KullaniciID)}`, "Araçlar"),
+                apiListesiGetir("hizmetler", "Hizmetler"),
+                apiListesiGetir(`musteri-paketleri/${encodeURIComponent(user.KullaniciID)}`, "Aktif paketler")
+            ]);
+            aracListesi = araclar || [];
+            hizmetListesi = hizmetler || [];
+            paketListesi = paketler || [];
 
-            // Hizmetleri doldur
-            const hRes = await fetch(`${API_URL}/hizmetler`);
-            hizmetListesi = await hRes.json();
-            document.getElementById("hizmet-sec").innerHTML = hizmetListesi
-                .map(h => `<option value="${h.HizmetID}">${h.HizmetAdi} (${h.TabanFiyat} ₺)</option>`).join("");
+            const aracSec = document.getElementById("arac-sec");
+            const hizmetSec = document.getElementById("hizmet-sec");
+            const paketSec = document.getElementById("paket-sec");
+            aracSec.innerHTML = `<option value="">${araclar ? "Araç seçin" : "Araçlar yüklenemedi"}</option>` +
+                aracListesi.map(a => `<option value="${escapeHtml(a.AracID)}">${escapeHtml(a.Plaka)} - ${escapeHtml(a.MarkaModel)}</option>`).join("");
+            hizmetSec.innerHTML = `<option value="">${hizmetler ? "Hizmet seçin" : "Hizmetler yüklenemedi"}</option>` +
+                hizmetListesi.map(h => `<option value="${escapeHtml(h.HizmetID)}">${escapeHtml(h.HizmetAdi)} (${Number(h.TabanFiyat).toLocaleString("tr-TR")} ₺)</option>`).join("");
+            paketSec.innerHTML = `<option value="">${paketler ? (paketListesi.length ? "Paket seçin" : "Aktif paketiniz bulunmuyor") : "Paketler yüklenemedi"}</option>` +
+                paketListesi.map(p => `<option value="${escapeHtml(p.MusteriPaketID)}">${escapeHtml(p.PaketAdi)} (Kalan Hak: ${escapeHtml(p.KalanHak)})</option>`).join("");
 
-            // Aktif paketleri doldur
-            const pRes = await fetch(`${API_URL}/musteri-paketleri/${user.KullaniciID}`);
-            paketListesi = await pRes.json();
-            document.getElementById("paket-sec").innerHTML = paketListesi.length
-                ? paketListesi.map(p => `<option value="${p.MusteriPaketID}">${p.PaketAdi} (Kalan Hak: ${p.KalanHak})</option>`).join("")
-                : `<option value="">Aktif paketiniz bulunmuyor</option>`;
-
-            document.getElementById("arac-sec").addEventListener("change", ozetiGuncelle);
-            document.getElementById("islem-turu").addEventListener("change", turDegisti);
-            document.getElementById("hizmet-sec").addEventListener("change", ozetiGuncelle);
-            document.getElementById("paket-sec").addEventListener("change", ozetiGuncelle);
+            aracSec.addEventListener("change", secimDegisti);
+            document.getElementById("islem-turu").addEventListener("change", () => turDegisti(true));
+            hizmetSec.addEventListener("change", secimDegisti);
+            paketSec.addEventListener("change", secimDegisti);
             gunleriOlustur();
-            turDegisti();
+            turDegisti(false);
             ozetiGuncelle();
             await randevulariYukle(user.Telefon);
         }
 
-        function turDegisti() {
+        async function apiListesiGetir(endpoint, kaynakAdi) {
+            try {
+                const response = await apiIstek(`${API_URL}/${endpoint}`);
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error(`${kaynakAdi} yanıtı liste biçiminde değil.`);
+                return data;
+            } catch (error) {
+                console.error(`${kaynakAdi} yüklenemedi:`, error);
+                if (error.name !== "ApiIstekHatasi") bildirimGoster(`${kaynakAdi} yüklenirken hata oluştu.`, "error");
+                return null;
+            }
+        }
+
+        function turDegisti(secimleriTemizle) {
             const tur = document.getElementById("islem-turu").value;
             document.getElementById("hizmet-kutusu").hidden = tur !== "hizmet";
             document.getElementById("paket-kutusu").hidden = tur !== "paket";
+            if (secimleriTemizle) {
+                document.getElementById("hizmet-sec").value = "";
+                document.getElementById("paket-sec").value = "";
+                seciliSaat = "";
+                saatleriOlustur();
+            }
             ozetiGuncelle();
         }
 
-        function ozetiGuncelle() {
-            const arac = aracListesi.find(a => String(a.AracID) === document.getElementById("arac-sec").value);
+        function secimDegisti() {
+            if (seciliSaat && saatDoluMu(seciliGun, seciliSaat, seciliIslemSuresi())) seciliSaat = "";
+            saatleriOlustur();
+            ozetiGuncelle();
+        }
+
+        function seciliArac() {
+            return aracListesi.find(a => String(a.AracID) === document.getElementById("arac-sec").value);
+        }
+
+        function seciliIslem() {
             const tur = document.getElementById("islem-turu").value;
-            const secim = tur === "hizmet"
+            return tur === "hizmet"
                 ? hizmetListesi.find(h => String(h.HizmetID) === document.getElementById("hizmet-sec").value)
                 : paketListesi.find(p => String(p.MusteriPaketID) === document.getElementById("paket-sec").value);
+        }
+
+        function seciliIslemSuresi() {
+            const tur = document.getElementById("islem-turu").value;
+            const secim = seciliIslem();
+            if (tur === "hizmet" && secim && Number(secim.SureDakika) > 0) return Number(secim.SureDakika);
+            return 60;
+        }
+
+        function ozetiGuncelle() {
+            const arac = seciliArac();
+            const tur = document.getElementById("islem-turu").value;
+            const secim = seciliIslem();
             const tarih = seciliGun && seciliSaat ? `${seciliGun}T${seciliSaat}` : "";
             document.getElementById("randevu-tarih").value = tarih;
 
@@ -201,7 +236,7 @@
                 ? (tur === "hizmet" ? secim.HizmetAdi : secim.PaketAdi)
                 : "İşlem seçilmedi";
             document.getElementById("ozet-sure").textContent = secim
-                ? (tur === "hizmet" ? `${secim.SureDakika} dk` : "Paket içeriğine göre değişir")
+                ? (tur === "hizmet" ? `${secim.SureDakika} dk` : "Yaklaşık 60 dk")
                 : "-";
             document.getElementById("ozet-tarih").textContent = seciliGun
                 ? `${new Date(`${seciliGun}T12:00:00`).toLocaleDateString("tr-TR", { dateStyle: "medium" })}${seciliSaat ? `, ${seciliSaat}` : " · Saat seçin"}`
@@ -271,16 +306,48 @@
             });
         }
 
-        function randevuSaatiAnahtari(tarih) {
-            return String(tarih || "").replace("T", " ").slice(0, 13);
+        function randevuBaslangici(tarih) {
+            const eslesme = String(tarih || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+            if (!eslesme) return null;
+            return new Date(
+                Number(eslesme[1]),
+                Number(eslesme[2]) - 1,
+                Number(eslesme[3]),
+                Number(eslesme[4]),
+                Number(eslesme[5])
+            );
         }
 
-        function saatDoluMu(gun, saat) {
-            const saatAnahtari = `${gun} ${saat.slice(0, 2)}`;
-            return tumRandevular.some(randevu =>
-                String(randevu.Durum || "").toLowerCase() !== "iptal" &&
-                randevuSaatiAnahtari(randevu.RandevuTarihi) === saatAnahtari
+        function sureDakikasi(randevu) {
+            const alanSure = Number(randevu.SureDakika || randevu.TahminiSureDakika);
+            if (Number.isFinite(alanSure) && alanSure > 0) return alanSure;
+
+            const islemAdi = String(randevu.IslemAdi || "")
+                .toLocaleLowerCase("tr-TR")
+                .replace(/\s*\(paket kullanımı\)\s*$/, "")
+                .trim();
+            const hizmet = hizmetListesi.find(h =>
+                String(h.HizmetAdi || "").toLocaleLowerCase("tr-TR").trim() === islemAdi
             );
+            return hizmet && Number(hizmet.SureDakika) > 0 ? Number(hizmet.SureDakika) : 60;
+        }
+
+        function saatDoluMu(gun, saat, adaySure = 60) {
+            const [yil, ay, gunNumarasi] = gun.split("-").map(Number);
+            const [saatNumarasi, dakika] = saat.split(":").map(Number);
+            const adayBaslangic = new Date(yil, ay - 1, gunNumarasi, saatNumarasi, dakika);
+            const adayBitis = new Date(adayBaslangic.getTime() + adaySure * 60000);
+            return tumRandevular.some(randevu => {
+                const durum = String(randevu.Durum || "")
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .toLocaleLowerCase("tr-TR");
+                if (durum === "iptal") return false;
+                const mevcutBaslangic = randevuBaslangici(randevu.RandevuTarihi);
+                if (!mevcutBaslangic || yerelTarihAnahtari(mevcutBaslangic) !== gun) return false;
+                const mevcutBitis = new Date(mevcutBaslangic.getTime() + sureDakikasi(randevu) * 60000);
+                return adayBaslangic < mevcutBitis && adayBitis > mevcutBaslangic;
+            });
         }
 
         function saatGecmisMi(gun, saat) {
@@ -297,17 +364,26 @@
             }
 
             const saatler = Array.from({ length: 17 }, (_, index) => `${String(index + 6).padStart(2, "0")}:00`);
+            const sure = seciliIslemSuresi();
             container.innerHTML = saatler.map(saat => {
-                const dolu = saatDoluMu(seciliGun, saat);
+                const dolu = randevularYuklendi && saatDoluMu(seciliGun, saat, sure);
                 const gecmis = !dolu && saatGecmisMi(seciliGun, saat);
+                const mesaiDisi = Number(saat.slice(0, 2)) * 60 + sure > 22 * 60;
+                const musaitlikBilinmiyor = !randevularYuklendi;
                 const secili = saat === seciliSaat;
-                const durumSinifi = dolu ? " appointment-time--booked" : gecmis ? " appointment-time--past" : "";
+                const durumSinifi = dolu || musaitlikBilinmiyor
+                    ? " appointment-time--booked"
+                    : gecmis || mesaiDisi ? " appointment-time--past" : "";
                 const rozet = dolu
                     ? '<span class="appointment-time-badge">Dolu</span>'
-                    : gecmis ? '<span class="appointment-time-badge">Geçti</span>' : "";
+                    : musaitlikBilinmiyor
+                        ? '<span class="appointment-time-badge">Kontrol edilemiyor</span>'
+                        : gecmis
+                            ? '<span class="appointment-time-badge">Geçti</span>'
+                            : mesaiDisi ? '<span class="appointment-time-badge">Mesai dışı</span>' : "";
                 return `
                     <button class="appointment-time${durumSinifi}${secili ? " appointment-time--selected" : ""}" type="button"
-                        data-time="${saat}" aria-pressed="${secili}" ${dolu || gecmis ? "disabled" : ""}>
+                        data-time="${saat}" aria-pressed="${secili}" ${dolu || gecmis || mesaiDisi || musaitlikBilinmiyor ? "disabled" : ""}>
                         <span>${saat}</span>${rozet}
                     </button>
                 `;
@@ -322,18 +398,27 @@
             };
         }
 
-        async function randevuOlustur() {
-            const AracID = parseInt(document.getElementById("arac-sec").value);
+        async function randevuOlustur(buton) {
+            const user = getAktifKullanici();
+            const arac = seciliArac();
+            const secim = seciliIslem();
+            const AracID = arac ? Number(arac.AracID) : 0;
             const tarihHam = document.getElementById("randevu-tarih").value;
-            if (!AracID || !tarihHam) {
-                alert("Lütfen araç, randevu günü ve saat seçin.");
+            if (!user || !AracID || !secim || !seciliGun || !seciliSaat || !tarihHam) {
+                bildirimGoster("Lütfen araç, işlem, gün ve saat seçimlerini tamamlayın.", "warning");
                 return;
             }
-            if (saatDoluMu(seciliGun, seciliSaat) || saatGecmisMi(seciliGun, seciliSaat)) {
+            if (!randevularYuklendi) {
+                bildirimGoster("Uygun saatler doğrulanamadı. Lütfen tekrar deneyin.", "error");
+                return;
+            }
+            if (new Date(`${seciliGun}T12:00:00`).getDay() === 1 ||
+                saatDoluMu(seciliGun, seciliSaat, seciliIslemSuresi()) ||
+                saatGecmisMi(seciliGun, seciliSaat)) {
                 seciliSaat = "";
                 ozetiGuncelle();
                 saatleriOlustur();
-                alert("Seçilen saat artık uygun değil. Lütfen başka bir saat seçin.");
+                bildirimGoster("Seçilen saat artık uygun değil. Lütfen başka bir saat seçin.", "warning");
                 return;
             }
 
@@ -343,63 +428,107 @@
             let ToplamTutar = 0;
 
             if (tur === "hizmet") {
-                HizmetID = parseInt(document.getElementById("hizmet-sec").value);
-                const secilen = hizmetListesi.find(h => h.HizmetID === HizmetID);
-                ToplamTutar = secilen ? secilen.TabanFiyat : 0;
+                HizmetID = Number(secim.HizmetID);
+                ToplamTutar = Number(secim.TabanFiyat);
             } else {
-                MusteriPaketID = parseInt(document.getElementById("paket-sec").value);
+                MusteriPaketID = Number(secim.MusteriPaketID);
                 if (!MusteriPaketID) {
-                    alert("Kullanılabilir aktif paketiniz yok.");
+                    bildirimGoster("Kullanılabilir aktif paketiniz yok.", "warning");
                     return;
                 }
             }
 
             const RandevuTarihi = tarihHam.replace("T", " ") + ":00";
-            const res = await fetch(`${API_URL}/randevular`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ AracID, HizmetID, MusteriPaketID, RandevuTarihi, ToplamTutar })
+            await butonYukle(buton, async () => {
+                await apiIstek(`${API_URL}/randevular`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ AracID, HizmetID, MusteriPaketID, RandevuTarihi, ToplamTutar })
+                });
+                seciliSaat = "";
+                ozetiGuncelle();
+                await randevulariYukle(user.Telefon);
+                bildirimGoster("Randevunuz oluşturuldu.", "success");
             });
-
-            if (res.ok) {
-                alert("Randevunuz oluşturuldu!");
-                location.reload();
-            } else {
-                alert("Randevu oluşturulurken hata oluştu.");
-            }
         }
 
         async function randevulariYukle(telefon) {
-            const res = await fetch(`${API_URL}/randevular`);
-            if (!res.ok) throw new Error("Randevu listesi alınamadı.");
-            tumRandevular = await res.json();
+            const tumListe = await apiListesiGetir("randevular", "Randevu listesi");
+            const tablo = document.getElementById("randevu-tablosu");
+            if (!tumListe) {
+                randevularYuklendi = false;
+                tablo.innerHTML = '<tr><td class="table-state" colspan="6">Randevu ve uygunluk bilgileri şu anda yüklenemiyor.</td></tr>';
+                saatleriOlustur();
+                return;
+            }
+            tumRandevular = tumListe;
+            randevularYuklendi = true;
             const benimkiler = tumRandevular.filter(r => r.Telefon === telefon);
-            document.getElementById("randevu-tablosu").innerHTML = benimkiler.map(r => {
-                const durum = randevuDurumEtiketleri[r.Durum] || {
-                    metin: r.Durum || "Bilinmiyor",
-                    sinif: "status-badge--neutral"
-                };
+            if (!benimkiler.length) {
+                tablo.innerHTML = '<tr><td class="table-state" colspan="6">Henüz randevunuz yok. Yeni bir servis randevusu oluşturabilirsiniz.</td></tr>';
+                saatleriOlustur();
+                return;
+            }
+            tablo.innerHTML = benimkiler.map(r => {
+                const tarihiGecmis = randevuDurumAnahtari(r.Durum) === "bekliyor" &&
+                    randevuZamaniGecmisMi(r.RandevuTarihi);
+                const durum = tarihiGecmis
+                    ? { metin: "Tarihi Geçti", sinif: "status-badge--overdue" }
+                    : randevuDurumEtiketi(r.Durum);
+                const tarih = String(r.RandevuTarihi || "").replace("T", " ").slice(0, 16);
                 return `
                     <tr>
-                        <td><strong class="plate-badge">${r.Plaka}</strong></td>
-                        <td>${r.MarkaModel}</td>
-                        <td>${r.IslemAdi}</td>
-                        <td>${r.RandevuTarihi.replace("T", " ").slice(0, 16)}</td>
-                        <td>${r.ToplamTutar} ₺</td>
-                        <td><span class="status-badge ${durum.sinif}">${durum.metin}</span></td>
+                        <td><strong class="plate-badge">${escapeHtml(r.Plaka)}</strong></td>
+                        <td>${escapeHtml(r.MarkaModel)}</td>
+                        <td>${escapeHtml(r.IslemAdi)}</td>
+                        <td>${escapeHtml(tarih)}</td>
+                        <td>${Number(r.ToplamTutar).toLocaleString("tr-TR")} ₺</td>
+                        <td><span class="status-badge ${durum.sinif}">${escapeHtml(durum.metin)}</span></td>
                     </tr>
                 `;
             }).join("");
-            if (seciliSaat && saatDoluMu(seciliGun, seciliSaat)) {
+            if (seciliSaat && saatDoluMu(seciliGun, seciliSaat, seciliIslemSuresi())) {
                 seciliSaat = "";
                 ozetiGuncelle();
             }
             saatleriOlustur();
         }
 
+        function randevuZamaniGecmisMi(deger) {
+            const eslesme = String(deger || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+            if (!eslesme) return false;
+            const randevuZamani = new Date(
+                Number(eslesme[1]),
+                Number(eslesme[2]) - 1,
+                Number(eslesme[3]),
+                Number(eslesme[4]),
+                Number(eslesme[5])
+            );
+            return Number.isFinite(randevuZamani.getTime()) && randevuZamani < new Date();
+        }
+
+        function randevuDurumAnahtari(deger) {
+            return String(deger || "")
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLocaleLowerCase("tr-TR");
+        }
+
+        function randevuDurumEtiketi(deger) {
+            const durum = randevuDurumAnahtari(deger);
+            const durumlar = {
+                bekliyor: { metin: "Bekliyor", sinif: "status-badge--pending" },
+                islemde: { metin: "İşlemde", sinif: "status-badge--in-progress" },
+                tamamlandi: { metin: "Tamamlandı", sinif: "status-badge--confirmed" },
+                onaylandi: { metin: "Onaylandı", sinif: "status-badge--confirmed" },
+                iptal: { metin: "İptal", sinif: "status-badge--cancelled" }
+            };
+            return durumlar[durum] || { metin: deger || "Bilinmiyor", sinif: "status-badge--neutral" };
+        }
+
         baslat().catch(error => {
             console.error("Randevu sayfası yüklenemedi:", error);
-            alert("Randevu bilgileri yüklenirken hata oluştu.");
+            bildirimGoster("Randevu bilgileri yüklenirken beklenmeyen bir hata oluştu.", "error");
         });
     </script>
 </body>
